@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isAdmin() {
+      return signedIn() && userDoc().role == "admin";
+    }
+    function isShopkeeper() {
+      return signedIn() && userDoc().role == "shopkeeper";
+    }
+    function ownsShop(shopId) {
+      return isShopkeeper() && userDoc().shopId == shopId;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Roles are assigned by the project owner in Firebase Console only.
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /shops/{shopId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() ||
+        (ownsShop(request.resource.data.shopId) &&
+         request.resource.data.keys().hasOnly(['shopId','name','price','description','imageUrl','createdAt','updatedAt']));
+      allow update: if isAdmin() ||
+        (ownsShop(resource.data.shopId) &&
+         request.resource.data.shopId == resource.data.shopId &&
+         request.resource.data.keys().hasOnly(['shopId','name','price','description','imageUrl','createdAt','updatedAt']));
+      allow delete: if isAdmin() || ownsShop(resource.data.shopId);
+    }
+  }
+}
