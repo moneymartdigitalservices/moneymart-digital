@@ -43,8 +43,20 @@
 <details><summary>क्या सोशल मीडिया पर अपने आप पोस्ट होगा?</summary><p>फिलहाल पोस्टर और वीडियो शेयर करने योग्य कंटेंट और सहायता दी जाएगी। ऑटो-पोस्टिंग के लिए संबंधित सोशल मीडिया अकाउंट की अनुमति और अलग इंटीग्रेशन जरूरी है।</p></details>
 <details><summary>क्या विज्ञापन का खर्च फीस में शामिल है?</summary><p>नहीं। Facebook/Instagram या अन्य प्लेटफॉर्म का विज्ञापन बजट अलग रहेगा और ग्राहक की अनुमति से खर्च होगा।</p></details>
 </div></div></section>
-<section class="section soft" id="contact"><div class="wrap"><div class="contactbox"><span class="kicker">शुरुआत करें</span><h2>अपनी दुकान की डिजिटल वेबसाइट बनवाएँ</h2><p>दुकान का नाम, शहर और संपर्क विवरण तैयार रखें। Money Mart की संपर्क जानकारी और वास्तविक inquiry form इस वेबसाइट के अगले चरण में जोड़े जाएँगे।</p><p><b>MONEY MART DIGITAL MARKETING SERVICES</b><br>दुकानदारों के लिए Mini Website और Digital Promotion Solutions</p></div></div></section>
+<section class="section soft" id="contact"><div class="wrap"><div class="contactbox"><span class="kicker">शुरुआत करें</span><h2>अपनी दुकान की डिजिटल वेबसाइट बनवाएँ</h2><p>अपनी जानकारी भेजें। हमारी टीम आपसे संपर्क करेगी।</p><form id="inquiryForm" style="text-align:left"><label>आपका नाम</label><input id="inqName" required maxlength="80" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px"><label style="display:block;margin-top:10px">मोबाइल नंबर</label><input id="inqPhone" required type="tel" maxlength="15" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px"><label style="display:block;margin-top:10px">आपकी जरूरत</label><select id="inqService" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px"><option>Mini Website</option><option>Online Shopping Store</option><option>Digital Marketing</option><option>Poster / Video</option><option>Other</option></select><label style="display:block;margin-top:10px">संदेश</label><textarea id="inqMessage" rows="3" maxlength="500" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px"></textarea><button class="btn" type="submit" style="margin-top:14px">Inquiry भेजें</button><p id="inqStatus" class="muted"></p></form><p><b>MONEY MART DIGITAL MARKETING SERVICES</b><br>दुकानदारों के लिए Mini Website और Digital Promotion Solutions</p></div></div></section>
 </main>
 <footer><div class="wrap"><span>© <span id="year"></span> Money Mart Digital Marketing Services. All rights reserved.</span><span>आपकी दुकान • आपकी डिजिटल पहचान</span></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(window.firebaseConfig);
+const inquiryDb=firebase.firestore();
+document.getElementById('inquiryForm').addEventListener('submit',async function(e){
+ e.preventDefault();const status=document.getElementById('inqStatus');status.textContent='भेजा जा रहा है…';
+ try{await inquiryDb.collection('inquiries').add({name:document.getElementById('inqName').value.trim(),phone:document.getElementById('inqPhone').value.trim(),service:document.getElementById('inqService').value,message:document.getElementById('inqMessage').value.trim(),status:'new',followUpDate:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});this.reset();status.textContent='धन्यवाद! आपकी Inquiry भेज दी गई है।'}
+ catch(err){status.textContent='अभी Inquiry नहीं भेजी जा सकी: '+err.message}
+});
+</script>
 </body></html>
