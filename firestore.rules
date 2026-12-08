@@ -30,6 +30,22 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && !exists(/databases/$(database)/documents/users/$(uid))
       ) || (
+        signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'member'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.referralId is string
+        && (
+          request.resource.data.referredBy == null
+          || (
+            request.resource.data.referredBy is string
+            && exists(/databases/$(database)/documents/users/$(request.resource.data.referredBy))
+            && get(/databases/$(database)/documents/users/$(request.resource.data.referredBy)).data.role == 'member'
+            && request.resource.data.referredBy != uid
+          )
+        )
+      ) || (
         isAdmin()
         && request.resource.data.role == 'shopkeeper'
         && request.resource.data.email is string
