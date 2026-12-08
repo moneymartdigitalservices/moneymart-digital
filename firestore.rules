@@ -21,8 +21,14 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      // Initial admin profile must be created manually in Firebase Console.
-      allow create, update, delete: if isAdmin() && uid != request.auth.uid;
+      // One-time first-admin bootstrap for the designated master admin email.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email == 'itel332232233@gmail.com'
+        && request.resource.data.role == 'admin'
+        && request.resource.data.email == request.auth.token.email
+        && !exists(/databases/$(database)/documents/users/$(uid));
+      allow update, delete: if isAdmin() && uid != request.auth.uid;
     }
 
     match /shops/{shopId} {
