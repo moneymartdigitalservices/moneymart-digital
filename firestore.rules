@@ -30,7 +30,7 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (ownsShop(shopId)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name','category','address','phone','description','updatedAt']));
+          .hasOnly(['name','category','address','phone','description','logoUrl','posterUrl','bannerUrl','updatedAt']));
     }
 
     match /products/{productId} {
