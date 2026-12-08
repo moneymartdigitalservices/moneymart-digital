@@ -16,10 +16,10 @@ $('logout').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async user=>{
   if(!user){$('login').classList.remove('hidden');$('dash').classList.add('hidden');return}
   try{
-    const u=await db.collection('users').doc(user.uid).get();
+    await db.enableNetwork(); const u=await db.collection('users').doc(user.uid).get({source:'server'});
     const role=u.exists ? u.data().role : undefined;
     if(!u.exists || role!=='admin'){
-      const diagnostic='Admin जाँच असफल।\\nEmail: '+user.email+'\\nUID: '+user.uid+'\\nusers दस्तावेज मिला: '+u.exists+'\\nRole: '+JSON.stringify(role)+'\\nFirebase Project: '+window.firebaseConfig.projectId;
+      const diagnostic='Admin जाँच असफल।\nEmail: '+user.email+'\nUID: '+user.uid+'\nusers दस्तावेज मिला: '+u.exists+'\nRole: '+JSON.stringify(role)+'\nFirebase Project: '+window.firebaseConfig.projectId;
       show('loginMsg',diagnostic);
       await auth.signOut();
       return;
@@ -27,7 +27,7 @@ auth.onAuthStateChanged(async user=>{
     $('who').textContent='लॉगिन: '+user.email;
     $('login').classList.add('hidden');$('dash').classList.remove('hidden');loadAll();
   }catch(e){
-    show('loginMsg','Firebase जाँच में Error: '+e.message+'\\nUID: '+user.uid+'\\nProject: '+window.firebaseConfig.projectId);
+    show('loginMsg','Firebase जाँच में Error: '+e.message+'\nUID: '+user.uid+'\nProject: '+window.firebaseConfig.projectId);
     await auth.signOut();
   }
 });
