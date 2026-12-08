@@ -28,7 +28,7 @@ exports.createShopkeeperAndShop = onCall({ region: REGION, timeoutSeconds: 60, m
   const logoUrl = typeof data.logoUrl === "string" ? data.logoUrl : "";
   const posterUrl = typeof data.posterUrl === "string" ? data.posterUrl : "";
 
-  if (!shopName || !/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(shopId)) {
+  if (!shopName || !/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(shopId)) {
     throw new HttpsError("invalid-argument", "दुकान का नाम और सही Shop ID भरें (छोटे English अक्षर, अंक और hyphen)।");
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
