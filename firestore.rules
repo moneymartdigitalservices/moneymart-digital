@@ -22,12 +22,19 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       // One-time first-admin bootstrap for the designated master admin email.
-      allow create: if signedIn()
+      allow create: if (
+        signedIn()
         && request.auth.uid == uid
         && request.auth.token.email == 'itel332232233@gmail.com'
         && request.resource.data.role == 'admin'
         && request.resource.data.email == request.auth.token.email
-        && !exists(/databases/$(database)/documents/users/$(uid));
+        && !exists(/databases/$(database)/documents/users/$(uid))
+      ) || (
+        isAdmin()
+        && request.resource.data.role == 'shopkeeper'
+        && request.resource.data.email is string
+        && request.resource.data.shopId is string
+      );
       allow update, delete: if isAdmin() && uid != request.auth.uid;
     }
 
