@@ -16,10 +16,19 @@ $('logout').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async user=>{
   if(!user){$('login').classList.remove('hidden');$('dash').classList.add('hidden');return}
   try{
-    await db.enableNetwork(); const u=await db.collection('users').doc(user.uid).get({source:'server'});
+    await db.enableNetwork();
+    let u=await db.collection('users').doc(user.uid).get({source:'server'});
+    if(!u.exists && user.email && user.email.toLowerCase()==='itel332232233@gmail.com'){
+      await db.collection('users').doc(user.uid).set({
+        role:'admin',
+        email:user.email,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      u=await db.collection('users').doc(user.uid).get({source:'server'});
+    }
     const role=u.exists ? u.data().role : undefined;
     if(!u.exists || role!=='admin'){
-      const diagnostic='Admin जाँच असफल।\nEmail: '+user.email+'\nUID: '+user.uid+'\nusers दस्तावेज मिला: '+u.exists+'\nRole: '+JSON.stringify(role)+'\nFirebase Project: '+window.firebaseConfig.projectId;
+      const diagnostic='Admin जाँच असफल।\\nEmail: '+user.email+'\\nUID: '+user.uid+'\\nusers दस्तावेज मिला: '+u.exists+'\\nRole: '+JSON.stringify(role)+'\\nFirebase Project: '+window.firebaseConfig.projectId;
       show('loginMsg',diagnostic);
       await auth.signOut();
       return;
