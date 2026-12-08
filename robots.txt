@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /shopkeeper.html
+
+Sitemap: https://moneymartdigitalservices.github.io/moneymart-digital/sitemap.xml
