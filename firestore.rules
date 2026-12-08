@@ -82,7 +82,34 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    match /referralCodes/{referralId} {\n      allow read: if true;\n      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid\n        && request.resource.data.referralId == referralId\n        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'member'\n        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referralId == referralId;\n      allow update, delete: if isAdmin();\n    }\n\n    match /commissions/{commissionId} {\n      allow read: if isAdmin() || (signedIn() && resource.data.referrerUid == request.auth.uid);\n      allow create: if isAdmin() || (signedIn()\n        && commissionId == 'signup_' + request.auth.uid\n        && request.resource.data.type == 'signup'\n        && request.resource.data.memberUid == request.auth.uid\n        && request.resource.data.amount == 300\n        && request.resource.data.status == 'pending'\n        && request.resource.data.keys().hasAll(['type','referrerUid','memberUid','amount','status','createdAt'])\n        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referredBy == request.resource.data.referrerUid\n        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrerUid))\n        && get(/databases/$(database)/documents/users/$(request.resource.data.referrerUid)).data.role == 'member'\n        && request.resource.data.referrerUid != request.auth.uid\n        && !exists(/databases/$(database)/documents/commissions/$(commissionId)));\n      allow update: if isAdmin();\n      allow delete: if isAdmin();\n    }\n\n    match /orders/{orderId} {
+    match /referralCodes/{referralId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.referralId == referralId
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'member'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referralId == referralId;
+      allow update, delete: if isAdmin();
+    }
+
+    match /commissions/{commissionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.referrerUid == request.auth.uid);
+      allow create: if isAdmin() || (signedIn()
+        && commissionId == 'signup_' + request.auth.uid
+        && request.resource.data.type == 'signup'
+        && request.resource.data.memberUid == request.auth.uid
+        && request.resource.data.amount == 300
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasAll(['type','referrerUid','memberUid','amount','status','createdAt'])
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referredBy == request.resource.data.referrerUid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrerUid))
+        && get(/databases/$(database)/documents/users/$(request.resource.data.referrerUid)).data.role == 'member'
+        && request.resource.data.referrerUid != request.auth.uid
+        && !exists(/databases/$(database)/documents/commissions/$(commissionId)));
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
       allow create: if request.resource.data.keys().hasAll(['shopId','customerName','phone','address','items','total','status'])
         && request.resource.data.customerName is string
         && request.resource.data.phone is string
