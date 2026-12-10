@@ -55,6 +55,11 @@ service cloud.firestore {
         && request.resource.data.shopId is string
       ) || (
         isAdmin()
+        && request.resource.data.role == 'worker'
+        && request.resource.data.email is string
+        && request.resource.data.name is string
+      ) || (
+        isAdmin()
         && request.resource.data.role == 'shopkeeper'
         && request.resource.data.email is string
         && request.resource.data.shopId is string
@@ -153,6 +158,24 @@ service cloud.firestore {
         && request.resource.data.referrerUid != request.auth.uid
         && !exists(/databases/$(database)/documents/commissions/$(commissionId)));
       allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+
+    match /workerTasks/{taskId} {
+      allow create: if isAdmin()
+        && request.resource.data.assignedToUid is string
+        && request.resource.data.title is string
+        && request.resource.data.status == 'new';
+      allow read: if isAdmin() || (signedIn()
+        && userData().role == 'worker'
+        && resource.data.assignedToUid == request.auth.uid);
+      allow update: if isAdmin() || (signedIn()
+        && userData().role == 'worker'
+        && resource.data.assignedToUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status','workerNote','updatedAt'])
+        && request.resource.data.status in ['new','in_progress','completed']);
       allow delete: if isAdmin();
     }
 
