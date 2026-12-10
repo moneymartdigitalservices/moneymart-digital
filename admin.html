@@ -88,7 +88,7 @@ async function loadShopApplications(){
       const batch=db.batch();
       batch.set(db.collection('shops').doc(shopId),{
        name:x.shopName||x.name||'दुकान',category:x.category||'',address:x.address||'',phone:x.phone||'',
-       ownerUid:uid,ownerEmail:x.email||'',logoUrl:x.logoUrl||'',posterUrl:'',
+       ownerUid:uid,ownerEmail:x.email||'',logoUrl:x.logoUrl||'',posterUrl:x.posterUrl||x.logoUrl||'',
        createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),active:true
       });
       batch.update(db.collection('users').doc(uid),{role:'shopkeeper',shopId:shopId,approvedAt:firebase.firestore.FieldValue.serverTimestamp()});
