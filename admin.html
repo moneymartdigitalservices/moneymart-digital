@@ -117,6 +117,22 @@ async function loadShopApplications(){
  }catch(e){box.textContent='आवेदन लोड नहीं हुए: '+e.message}
 }
 
+
+async function migrateLegacyShopApplications(){
+ const snap=await db.collection('shopApplications').where('status','==','pending').limit(100).get();
+ for(const doc of snap.docs){
+  const x=doc.data(),uid=doc.id,userRef=db.collection('users').doc(uid),userSnap=await userRef.get();
+  if(!userSnap.exists||userSnap.data().role!=='shopkeeper_pending')continue;
+  const shopId=String(x.shopId||makeShopId(x.shopName||x.name)+'-'+uid.slice(0,5)).toLowerCase();
+  const shopRef=db.collection('shops').doc(shopId),existing=await shopRef.get();
+  if(existing.exists&&existing.data().ownerUid!==uid)continue;
+  const batch=db.batch();
+  if(!existing.exists)batch.set(shopRef,{name:x.shopName||x.name||'दुकान',category:x.category||'',address:x.address||'',promoState:x.promoState||'',promoCity:x.promoCity||'',phone:x.phone||'',ownerUid:uid,ownerEmail:x.email||'',logoUrl:x.logoUrl||'',posterUrl:x.posterUrl||x.logoUrl||'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),active:true});
+  batch.update(userRef,{role:'shopkeeper',shopId,activatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.update(db.collection('shopApplications').doc(uid),{status:'activated',activatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();
+ }
+}
 async function loadAll(){
  try{
   loadMembers();loadCommissions();loadWorkers();loadWorkerTasks();
