@@ -46,12 +46,31 @@ service cloud.firestore {
           )
         )
       ) || (
+        signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'shopkeeper_pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+      ) || (
         isAdmin()
         && request.resource.data.role == 'shopkeeper'
         && request.resource.data.email is string
         && request.resource.data.shopId is string
       );
       allow update, delete: if isAdmin() && uid != request.auth.uid;
+    }
+
+    match /shopApplications/{uid} {
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.shopName is string
+        && request.resource.data.phone is string;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update, delete: if isAdmin();
     }
 
     match /shops/{shopId} {
