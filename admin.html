@@ -98,9 +98,7 @@ async function loadShopApplications(){
       loadAll();
      }catch(e){alert('Approve नहीं हुआ: '+e.message);approve.disabled=false;approve.textContent='Approve करके दुकान चालू करें'}
     };
-    const reject=document.createElement('button');reject.type='button';reject.className='dark';reject.textContent='Reject';
-    reject.onclick=async()=>{if(!confirm('इस दुकानदार का आवेदन Reject करें?'))return;try{await db.collection('shopApplications').doc(doc.id).update({status:'rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});loadShopApplications()}catch(e){alert('Reject नहीं हुआ: '+e.message)}};
-    el.appendChild(approve);el.appendChild(reject);
+    el.appendChild(approve);
    }
    box.appendChild(el);
   });
