@@ -8,7 +8,7 @@
 <form id="registerForm">
 <label>दुकान का नाम *</label><input id="shopName" maxlength="100" required placeholder="जैसे Sharma General Store">
 <div class="grid"><div><label>दुकान की कैटेगरी *</label><input id="category" maxlength="80" required placeholder="Grocery, Fashion, Medical..."></div><div><label>मोबाइल नंबर *</label><input id="phone" type="tel" maxlength="15" required placeholder="10 अंकों का नंबर"></div></div>
-<label>दुकान का पूरा पता *</label><textarea id="address" rows="2" maxlength="300" required></textarea>
+<label>दुकान की फोटो / Logo (वैकल्पिक)</label><input id="shopPhoto" type="file" accept="image/*"><p class="muted">मोबाइल Gallery से दुकान या Logo की फोटो चुनें। फोटो अपने-आप छोटी करके आवेदन के साथ भेजी जाएगी।</p><img id="photoPreview" class="hidden" alt="दुकान की फोटो का Preview" style="width:120px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #ddd"><label>दुकान का पूरा पता *</label><textarea id="address" rows="2" maxlength="300" required></textarea>
 <label>Email *</label><input id="email" type="email" maxlength="254" required autocomplete="email">
 <label>अपना Password बनाएँ *</label><input id="password" type="password" minlength="6" required autocomplete="new-password" placeholder="कम से कम 6 अक्षर">
 <label>Password दोबारा लिखें *</label><input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
@@ -20,6 +20,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script>
 <script>
 firebase.initializeApp(window.firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+async function imageData(file,maxBytes,maxSide){if(!file)return '';if(!file.type.startsWith('image/'))throw new Error('कृपया फोटो फ़ाइल चुनें।');const img=new Image(),url=URL.createObjectURL(file);try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const scale=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.78,data=c.toDataURL('image/jpeg',q);while(data.length*.75>maxBytes&&q>.35){q-=.08;data=c.toDataURL('image/jpeg',q)}if(data.length*.75>maxBytes)throw new Error('फोटो बहुत बड़ी है। कृपया छोटी फोटो चुनें।');return data}finally{URL.revokeObjectURL(url)}}
+$('shopPhoto').addEventListener('change',()=>{const f=$('shopPhoto').files[0],p=$('photoPreview');if(!f){p.classList.add('hidden');p.removeAttribute('src');return}if(!f.type.startsWith('image/')){status('कृपया फोटो फ़ाइल चुनें।');$('shopPhoto').value='';return}p.src=URL.createObjectURL(f);p.classList.remove('hidden')});
 function slug(s){return String(s||'shop').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,35)||'shop'}
 function status(t){$('status').textContent=t;$('status').classList.remove('hidden')}
 $('registerForm').onsubmit=async e=>{
@@ -31,11 +33,12 @@ $('registerForm').onsubmit=async e=>{
  try{
   const cred=await auth.createUserWithEmailAndPassword(email,password);user=cred.user;
   const shopId=slug(name)+'-'+user.uid.slice(0,5).toLowerCase();
+  const logoUrl=await imageData($('shopPhoto').files[0],130000,650);
   const batch=db.batch();
   batch.set(db.collection('users').doc(user.uid),{role:'shopkeeper_pending',name,email,phone,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  batch.set(db.collection('shopApplications').doc(user.uid),{uid:user.uid,shopName:name,category,address,phone,email,shopId,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.set(db.collection('shopApplications').doc(user.uid),{uid:user.uid,shopName:name,category,address,phone,email,shopId,logoUrl,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   await batch.commit();await auth.signOut();$('registerForm').reset();
-  status('आपका आवेदन सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आपकी दुकान Online दिखाई देगी। Login के लिए वही Email और Password इस्तेमाल करें।');
+  status('आपका आवेदन सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आपकी दुकान Online दिखाई देगी। Login के लिए वही Email और Password इस्तेमाल करें।');$('photoPreview').classList.add('hidden');
  }catch(err){
   if(user){try{await user.delete()}catch(_){}}
   let m=err.message||'रजिस्ट्रेशन नहीं हो पाया।';if(err.code==='auth/email-already-in-use')m='यह Email पहले से इस्तेमाल हो रहा है। Login करें या दूसरा Email दें।';if(err.code==='auth/operation-not-allowed')m='Firebase Authentication में Email/Password Sign-in चालू करना होगा।';if(err.code==='auth/weak-password')m='Password कम से कम 6 अक्षर का रखें।';
