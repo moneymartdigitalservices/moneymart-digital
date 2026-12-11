@@ -56,7 +56,10 @@
   }
  },12000);
  window.addEventListener('error',function(e){
-  if(box.textContent.includes('लोड हो रहे हैं')) box.innerHTML='<div style="padding:16px 5vw;color:#7a2e00;background:#fff4e8;border-radius:10px">पोस्टर लोड करने में तकनीकी त्रुटि आई। Firebase कनेक्शन जाँचें।</div>';
+  if(box.textContent.includes('लोड हो रहे हैं')) {
+   const detail=(e&&e.message)?String(e.message):'Firebase या JavaScript फाइल लोड नहीं हुई';
+   box.innerHTML='<div style="padding:16px 5vw;color:#7a2e00;background:#fff4e8;border-radius:10px">तकनीकी त्रुटि: '+detail.replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})+'. कृपया यह संदेश हमें भेजें।</div>';
+  }
  });
 })();
 </script>
