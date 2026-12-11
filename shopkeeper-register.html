@@ -27,7 +27,8 @@ function status(t){$('status').textContent=t;$('status').classList.remove('hidde
 $('registerForm').onsubmit=async e=>{
  e.preventDefault();const btn=$('submitBtn');btn.disabled=true;btn.textContent='रजिस्ट्रेशन हो रहा है…';
  const name=$('shopName').value.trim(),category=$('category').value.trim(),promoState=$('promoState').value,promoCity=$('promoCity').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),email=$('email').value.trim().toLowerCase(),password=$('password').value;
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)){status('कृपया सही Email लिखें, जैसे name@gmail.com। Email में स्पेस न रखें।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}\n if(password!==$('confirmPassword').value){status('दोनों Password एक जैसे नहीं हैं।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)){status('कृपया सही Email लिखें, जैसे name@gmail.com। Email में स्पेस न रखें।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}\n if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){status('कृपया सही Email लिखें, जैसे name@gmail.com। Email में स्पेस न रखें।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
+ if(password!==$('confirmPassword').value){status('दोनों Password एक जैसे नहीं हैं।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
  if(!/^[6-9][0-9]{9}$/.test(phone.replace(/\D/g,''))){status('कृपया सही 10 अंकों का मोबाइल नंबर लिखें।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
  let user=null;
  try{
