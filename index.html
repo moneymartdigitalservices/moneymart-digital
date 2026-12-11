@@ -46,6 +46,20 @@
 <main>
 <section class="biz-hero"><div class="wrap biz-hero-grid"><div><span class="eyebrow">MONEY MART DIGITAL</span><h1>आपकी दुकान, <span>अब ऑनलाइन भी!</span></h1><p>किराना, कपड़ा, मोबाइल और हर स्थानीय दुकान के ऑफर एक ही जगह देखें। अपनी दुकान को डिजिटल पहचान दें और नए ग्राहकों तक पहुँचें।</p><div class="actions"><a class="btn" href="shopkeeper-register.html">अपनी दुकान जोड़ें</a><a class="btn outline" href="#home-shop-posters">दुकानें देखें</a></div></div><div class="biz-hero-pics"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" alt="किराना दुकान"><img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80" alt="कपड़ों की दुकान"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80" alt="मोबाइल दुकान"></div></div></section>
 <section class="vendor-strip" id="home-shop-posters"><div class="wrap"><h2>सभी दुकानदारों के प्रमोशनल पोस्टर</h2><p class="hint">हर दुकान का पोस्टर, ऑफर और जानकारी देखें। किसी पोस्टर पर टैप करके उस दुकान पर जाएँ।</p></div><div class="vendor-marquee"><div id="vendorTrack" class="vendor-track"><div style="padding:15px 5vw;color:#667085">दुकानदारों के पोस्टर लोड हो रहे हैं…</div></div></div></section>
+<script>
+(function(){
+ const box=document.getElementById('vendorTrack');
+ if(!box)return;
+ setTimeout(function(){
+  if(box.textContent.includes('लोड हो रहे हैं')){
+   box.innerHTML='<div style="padding:16px 5vw;color:#7a2e00;background:#fff4e8;border-radius:10px">पोस्टर अभी Firebase से नहीं आ पाए। कृपया पेज Refresh करें। अगर फिर भी यही दिखे, तो Firebase Firestore कनेक्शन जाँचना होगा।</div>';
+  }
+ },12000);
+ window.addEventListener('error',function(e){
+  if(box.textContent.includes('लोड हो रहे हैं')) box.innerHTML='<div style="padding:16px 5vw;color:#7a2e00;background:#fff4e8;border-radius:10px">पोस्टर लोड करने में तकनीकी त्रुटि आई। Firebase कनेक्शन जाँचें।</div>';
+ });
+})();
+</script>
 <section class="section soft" id="members"><div class="wrap"><div class="banner"><div><span class="eyebrow">MEMBER REFERRAL</span><h2 style="margin-top:14px">3 आसान स्टेप में Referral शेयर करें</h2><p style="margin:8px 0"><b>1.</b> Member बनें या Login करें<br><b>2.</b> अपना Referral Link पाएँ<br><b>3.</b> WhatsApp पर Share करें</p><p style="font-size:13px;margin-top:12px">सफल नए Member पर ₹300 और verified paid purchase पर 5% commission का रिकॉर्ड। Commission Admin verification और लागू शर्तों के अनुसार।</p></div><div style="flex-shrink:0"><a class="btn" href="member.html">Member शुरू करें</a></div></div></div></section>
 
 <section class="home-photo-section" id="home-services-gallery"><div class="wrap"><h2>घर की सभी सेवाएँ – Home Services</h2><p class="hint">खाना बनाने से लेकर सफाई, मरम्मत और देखभाल तक — अपनी जरूरत की सेवा चुनें। फोटो उदाहरण के लिए हैं।</p><div class="home-photo-grid">
