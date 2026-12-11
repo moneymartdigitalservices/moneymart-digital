@@ -27,7 +27,7 @@ function status(t){$('status').textContent=t;$('status').classList.remove('hidde
 $('registerForm').onsubmit=async e=>{
  e.preventDefault();const btn=$('submitBtn');btn.disabled=true;btn.textContent='रजिस्ट्रेशन हो रहा है…';
  const name=$('shopName').value.trim(),category=$('category').value.trim(),promoState=$('promoState').value,promoCity=$('promoCity').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim(),email=$('email').value.trim().toLowerCase(),password=$('password').value;
- if(password!==$('confirmPassword').value){status('दोनों Password एक जैसे नहीं हैं।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)){status('कृपया सही Email लिखें, जैसे name@gmail.com। Email में स्पेस न रखें।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}\n if(password!==$('confirmPassword').value){status('दोनों Password एक जैसे नहीं हैं।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
  if(!/^[6-9][0-9]{9}$/.test(phone.replace(/\D/g,''))){status('कृपया सही 10 अंकों का मोबाइल नंबर लिखें।');btn.disabled=false;btn.textContent='दुकान रजिस्टर करें';return}
  let user=null;
  try{
@@ -41,7 +41,7 @@ $('registerForm').onsubmit=async e=>{
   status('रजिस्ट्रेशन सफल! आपकी दुकान बिना Admin Approval के सक्रिय हो गई है। अब Shopkeeper Login में इसी Email और Password से लॉगिन करें।');$('photoPreview').classList.add('hidden');
  }catch(err){
   if(user){try{await user.delete()}catch(_){}}
-  let m=err.message||'रजिस्ट्रेशन नहीं हो पाया।';if(err.code==='auth/email-already-in-use')m='यह Email पहले से इस्तेमाल हो रहा है। Login करें या दूसरा Email दें।';if(err.code==='auth/operation-not-allowed')m='Firebase Authentication में Email/Password Sign-in चालू करना होगा।';if(err.code==='auth/weak-password')m='Password कम से कम 6 अक्षर का रखें।';
+  let m=err.message||'रजिस्ट्रेशन नहीं हो पाया।';if(err.code==='auth/invalid-email')m='Email सही प्रारूप में नहीं है। उदाहरण: name@gmail.com';if(err.code==='auth/email-already-in-use')m='यह Email पहले से इस्तेमाल हो रहा है। Login करें या दूसरा Email दें।';if(err.code==='auth/operation-not-allowed')m='Firebase Authentication में Email/Password Sign-in चालू करना होगा।';if(err.code==='auth/weak-password')m='Password कम से कम 6 अक्षर का रखें।';
   status('रजिस्ट्रेशन नहीं हुआ: '+m);
  }finally{btn.disabled=false;btn.textContent='दुकान रजिस्टर करें'}
 };
