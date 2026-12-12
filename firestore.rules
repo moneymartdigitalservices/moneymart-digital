@@ -23,7 +23,7 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || (userData().role == "agent" && resource.data.createdByAgentUid == request.auth.uid));
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || (userData().role == "agent" && (resource.data.createdByAgentUid == request.auth.uid || resource.data.referredByAgentUid == request.auth.uid)));
       // One-time first-admin bootstrap for the designated master admin email.
       allow create: if (
         signedIn()
