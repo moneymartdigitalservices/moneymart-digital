@@ -65,6 +65,14 @@ service cloud.firestore {
         && request.resource.data.joiningFeeStatus == 'pending'
         && request.resource.data.name is string
       ) || (
+        signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'worker'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.active == false
+        && request.resource.data.joiningFeeStatus == 'pending'
+        && request.resource.data.name is string
+      ) || (
         isAdmin()
         && request.resource.data.role == 'worker'
         && request.resource.data.email is string
@@ -149,7 +157,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.referralId == referralId
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'member'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['member','agent']
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referralId == referralId;
       allow update, delete: if isAdmin();
     }
