@@ -67,3 +67,57 @@ exports.createShopkeeperAndShop = onCall({ region: REGION, timeoutSeconds: 60, m
     throw new HttpsError("internal", "दुकान या Login नहीं बन पाया। कृपया दोबारा कोशिश करें।");
   }
 });
+
+ 
+// Admin or an active, fee-verified Agent can create Shopkeeper / Worker accounts.
+exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 60, memory: "256MiB" }, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "पहले Login करें।");
+  const callerSnap = await db.collection("users").doc(request.auth.uid).get();
+  const caller = callerSnap.exists ? callerSnap.data() : {};
+  const isAdmin = caller.role === "admin";
+  const isAgent = caller.role === "agent" && caller.active === true && caller.joiningFeeStatus === "verified";
+  if (!isAdmin && !isAgent) throw new HttpsError("permission-denied", "केवल सक्रिय Admin या भुगतान-सत्यापित Agent अकाउंट बना सकता है।");
+  const d = request.data || {};
+  const role = cleanText(d.role, 20);
+  const name = cleanText(d.name, 100);
+  const email = cleanText(d.email, 254).toLowerCase();
+  const phone = cleanText(d.phone, 20).replace(/\\D/g, "");
+  const password = typeof d.password === "string" ? d.password : "";
+  const shopName = cleanText(d.shopName || name, 100);
+  const category = cleanText(d.category, 80);
+  const address = cleanText(d.address, 300);
+  const shopId = cleanText(d.shopId || (shopName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,35) + "-" + Math.random().toString(36).slice(2,7)), 50).toLowerCase();
+  if (!["shopkeeper", "worker"].includes(role)) throw new HttpsError("invalid-argument", "केवल Shopkeeper या Worker अकाउंट बनाया जा सकता है।");
+  if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone)) {
+    throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल और कम से कम 6 अक्षर का Password भरें।");
+  }
+  if (role === "shopkeeper" && !/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(shopId)) throw new HttpsError("invalid-argument", "Shop ID सही नहीं है।");
+  if (role === "shopkeeper" && (await db.collection("shops").doc(shopId).get()).exists) throw new HttpsError("already-exists", "यह Shop ID पहले से मौजूद है।");
+  let created;
+  try {
+    created = await getAuth().createUser({ email, password, disabled: false });
+    const userData = {
+      role, name, email, phone, active: false, joiningFeeStatus: "pending",
+      createdByAgentUid: isAgent ? request.auth.uid : null,
+      createdByAdminUid: isAdmin ? request.auth.uid : null,
+      createdAt: FieldValue.serverTimestamp()
+    };
+    const batch = db.batch();
+    batch.set(db.collection("users").doc(created.uid), role === "shopkeeper" ? { ...userData, shopId } : { ...userData, category });
+    if (role === "shopkeeper") {
+      batch.set(db.collection("shops").doc(shopId), {
+        name: shopName, category, address, phone, ownerUid: created.uid,
+        createdByAgentUid: isAgent ? request.auth.uid : null,
+        active: true, createdAt: FieldValue.serverTimestamp()
+      });
+    }
+    await batch.commit();
+    return { ok: true, uid: created.uid, role, email, shopId: role === "shopkeeper" ? shopId : null, joiningFeeStatus: "pending" };
+  } catch (error) {
+    if (created && created.uid) { try { await getAuth().deleteUser(created.uid); } catch (_) {} }
+    if (error instanceof HttpsError) throw error;
+    if (error.code === "auth/email-already-exists") throw new HttpsError("already-exists", "यह Email पहले से मौजूद है।");
+    console.error("createManagedPartnerAccount failed", error);
+    throw new HttpsError("internal", "अकाउंट नहीं बन पाया। कृपया दोबारा कोशिश करें।");
+  }
+});
