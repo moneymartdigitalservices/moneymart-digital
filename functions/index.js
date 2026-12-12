@@ -87,7 +87,7 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
   const shopName = cleanText(d.shopName || name, 100);
   const category = cleanText(d.category, 80);
   const address = cleanText(d.address, 300);
-  const shopId = cleanText(d.shopId || (shopName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,35) + "-" + Math.random().toString(36).slice(2,7)), 50).toLowerCase();
+  const shopId = cleanText(d.shopId || ((shopName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,35) || "shop") + "-" + Math.random().toString(36).slice(2,7)), 50).toLowerCase();
   if (!["shopkeeper", "worker"].includes(role)) throw new HttpsError("invalid-argument", "केवल Shopkeeper या Worker अकाउंट बनाया जा सकता है।");
   if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone) || utr.length < 8) {
     throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल, Password और भुगतान का UTR भरें।");
@@ -119,7 +119,7 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
     await db.collection("joiningPayments").add({ uid: created.uid, role, amount: feeAmount, utr, status: "verification_pending", submittedBy: request.auth.uid, createdAt: FieldValue.serverTimestamp() });
     return { ok: true, uid: created.uid, role, email, shopId: role === "shopkeeper" ? shopId : null, joiningFeeStatus: "pending" };
   } catch (error) {
-    if (created && created.uid) { try { await getAuth().deleteUser(created.uid); } catch (_) {} }
+    if (created && created.uid) { try { await db.collection("users").doc(created.uid).delete(); } catch (_) {} if (role === "shopkeeper") { try { await db.collection("shops").doc(shopId).delete(); } catch (_) {} } try { await getAuth().deleteUser(created.uid); } catch (_) {} }
     if (error instanceof HttpsError) throw error;
     if (error.code === "auth/email-already-exists") throw new HttpsError("already-exists", "यह Email पहले से मौजूद है।");
     console.error("createManagedPartnerAccount failed", error);
