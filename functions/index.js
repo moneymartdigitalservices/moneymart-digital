@@ -83,13 +83,14 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
   const email = cleanText(d.email, 254).toLowerCase();
   const phone = cleanText(d.phone, 20).replace(/\\D/g, "");
   const password = typeof d.password === "string" ? d.password : "";
+  const utr = cleanText(d.utr, 40);
   const shopName = cleanText(d.shopName || name, 100);
   const category = cleanText(d.category, 80);
   const address = cleanText(d.address, 300);
   const shopId = cleanText(d.shopId || (shopName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,35) + "-" + Math.random().toString(36).slice(2,7)), 50).toLowerCase();
   if (!["shopkeeper", "worker"].includes(role)) throw new HttpsError("invalid-argument", "केवल Shopkeeper या Worker अकाउंट बनाया जा सकता है।");
-  if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone)) {
-    throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल और कम से कम 6 अक्षर का Password भरें।");
+  if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone) || utr.length < 8) {
+    throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल, Password और भुगतान का UTR भरें।");
   }
   if (role === "shopkeeper" && !/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(shopId)) throw new HttpsError("invalid-argument", "Shop ID सही नहीं है।");
   if (role === "shopkeeper" && (await db.collection("shops").doc(shopId).get()).exists) throw new HttpsError("already-exists", "यह Shop ID पहले से मौजूद है।");
@@ -112,6 +113,10 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
       });
     }
     await batch.commit();
+    const settingsSnap = await db.collection("platformSettings").doc("main").get();
+    const settings = settingsSnap.exists ? settingsSnap.data() : {};
+    const feeAmount = Number(role === "shopkeeper" ? settings.shopkeeperFee : settings.workerFee) || 0;
+    await db.collection("joiningPayments").add({ uid: created.uid, role, amount: feeAmount, utr, status: "verification_pending", submittedBy: request.auth.uid, createdAt: FieldValue.serverTimestamp() });
     return { ok: true, uid: created.uid, role, email, shopId: role === "shopkeeper" ? shopId : null, joiningFeeStatus: "pending" };
   } catch (error) {
     if (created && created.uid) { try { await getAuth().deleteUser(created.uid); } catch (_) {} }
