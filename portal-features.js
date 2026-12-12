@@ -24,7 +24,7 @@ function injectHome(){
 function injectAdmin(){
  const dash=document.getElementById('dash');if(!dash||document.getElementById('mmd-admin-tools'))return;
  const box=document.createElement('section');box.id='mmd-admin-tools';box.className='panel';
- box.innerHTML='<h2>Money Mart Digital – Business Controls</h2><p class="muted">Joining Fee, Commission, Sales और Rules का Admin नियंत्रण।</p><form id="mmd-rates"><h3>Joining Fee (₹)</h3><div class="grid"><div><label>Agent Fee</label><input id="mmd-agent-fee" type="number" min="0"></div><div><label>Shopkeeper Fee</label><input id="mmd-shop-fee" type="number" min="0"></div><div><label>Worker Fee</label><input id="mmd-worker-fee" type="number" min="0"></div></div><h3>Commission Rate (%)</h3><div class="grid"><div><label>Agent – Shop Onboarding</label><input id="mmd-agent-onboard" type="number" min="0" max="100" step=".01"></div><div><label>Agent – Promotion / Sales</label><input id="mmd-agent-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Sales</label><input id="mmd-shop-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Customer Inquiry</label><input id="mmd-shop-inquiry" type="number" min="0" max="100" step=".01"></div><div><label>Worker – Completed Work</label><input id="mmd-worker-work" type="number" min="0" max="100" step=".01"></div></div><button type="submit">Fee और Commission सेव करें</button><p id="mmd-rates-msg" class="msg hidden"></p></form><hr><h3>Rules &amp; Regulations अपडेट करें</h3><textarea id="mmd-rules-edit" rows="12" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font:inherit"></textarea><button id="mmd-rules-save" type="button">Rules सेव करें</button><p id="mmd-rules-msg" class="msg hidden"></p><hr><h3>Agent Directory &amp; Referral Members</h3><div id="mmd-agents">लोड हो रहा है…</div><hr><h3>Joining Fee Verification</h3><div id="mmd-joining-approvals">लोड हो रहा है…</div><hr><h3>Sales और Commission Report</h3><div id="mmd-sales-report">लोड हो रहा है…</div>';
+ box.innerHTML='<h2>Money Mart Digital – Business Controls</h2><p class="muted">Joining Fee, Commission, Sales और Rules का Admin नियंत्रण।</p><form id="mmd-rates"><h3>Joining Fee (₹)</h3><div class="grid"><div><label>Agent Fee</label><input id="mmd-agent-fee" type="number" min="0"></div><div><label>Shopkeeper Fee</label><input id="mmd-shop-fee" type="number" min="0"></div><div><label>Worker Fee</label><input id="mmd-worker-fee" type="number" min="0"></div></div><h3>Commission Rate (%)</h3><div class="grid"><div><label>Agent – Shop Onboarding</label><input id="mmd-agent-onboard" type="number" min="0" max="100" step=".01"></div><div><label>Agent – Promotion / Sales</label><input id="mmd-agent-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Sales</label><input id="mmd-shop-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Customer Inquiry</label><input id="mmd-shop-inquiry" type="number" min="0" max="100" step=".01"></div><div><label>Worker – Completed Work</label><input id="mmd-worker-work" type="number" min="0" max="100" step=".01"></div></div><button type="submit">Fee और Commission सेव करें</button><p id="mmd-rates-msg" class="msg hidden"></p></form><hr><h3>Rules &amp; Regulations अपडेट करें</h3><textarea id="mmd-rules-edit" rows="12" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font:inherit"></textarea><button id="mmd-rules-save" type="button">Rules सेव करें</button><p id="mmd-rules-msg" class="msg hidden"></p><hr><h3>Agent Directory &amp; Referral Members</h3><div id="mmd-agents">लोड हो रहा है…</div><hr><h3>Joining Fee Verification</h3><div id="mmd-joining-approvals">लोड हो रहा है…</div><hr><h3>Worker Completed Work &amp; Commission</h3><div id="mmd-worker-earnings">लोड हो रहा है…</div><hr><h3>Sales और Commission Report</h3><div id="mmd-sales-report">लोड हो रहा है…</div>';
  dash.appendChild(box);
  const ids=['mmd-agent-fee','mmd-shop-fee','mmd-worker-fee','mmd-agent-onboard','mmd-agent-sales','mmd-shop-sales','mmd-shop-inquiry','mmd-worker-work'];
  const fields=['agentFee','shopkeeperFee','workerFee','agentOnboardingRate','agentSalesRate','shopkeeperSalesRate','shopkeeperInquiryRate','workerWorkRate'];
@@ -55,6 +55,17 @@ function injectAdmin(){
    });
   }catch(e){out.textContent='Agent सूची लोड नहीं हुई: '+e.message}
  }
+
+ async function loadWorkerEarnings(){
+  const out=document.getElementById('mmd-worker-earnings');
+  try{
+   const [snap,settings]=await Promise.all([db.collection('workerTasks').where('status','==','completed').limit(300).get(),db.collection('platformSettings').doc('main').get()]);
+   const rate=settings.exists?Number(settings.data().workerWorkRate||0):0;
+   if(snap.empty){out.textContent='अभी कोई पूरा हुआ काम नहीं है।';return}
+   out.innerHTML='';
+   snap.forEach(doc=>{const x=doc.data(),amount=Number(x.workAmount||0),commission=Math.round(amount*rate)/100,el=document.createElement('div');el.className='item';el.innerHTML='<b>'+esc(x.workerName||'Worker')+'</b> · '+esc(x.title||'काम')+'<br>काम की रकम: '+money(amount)+' · दर: '+rate+'% · कमाई: '+money(commission)+'<br><span class="muted">भुगतान: '+esc(x.workerPayoutStatus||'pending')+'</span> <button type="button">Paid मार्क करें</button>';el.querySelector('button').onclick=async()=>{try{await doc.ref.update({workerPayoutStatus:'paid',workerCommissionRate:rate,workerCommissionAmount:commission,workerPaidAt:firebase.firestore.FieldValue.serverTimestamp()});loadWorkerEarnings()}catch(e){alert('अपडेट नहीं हुआ: '+e.message)}};out.appendChild(el)});
+  }catch(e){out.textContent='Worker कमाई रिपोर्ट लोड नहीं हुई: '+e.message}
+ }
  async function loadJoiningPayments(){
   const out=document.getElementById('mmd-joining-approvals');
   try{
@@ -71,7 +82,7 @@ function injectAdmin(){
    });
   }catch(e){out.textContent='Joining Fee सूची लोड नहीं हुई: '+e.message}
  }
- loadSettings();loadSales();loadJoiningPayments();loadAgents();
+ loadSettings();loadSales();loadJoiningPayments();loadAgents();loadWorkerEarnings();
 }
 
 function injectShopkeeperOrders(){
