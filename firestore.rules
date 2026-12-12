@@ -178,22 +178,8 @@ service cloud.firestore {
 
     match /commissions/{commissionId} {
       allow read: if isAdmin() || (signedIn() && resource.data.referrerUid == request.auth.uid);
-      allow create: if isAdmin() || (signedIn()
-        && commissionId == 'signup_' + request.auth.uid
-        && request.resource.data.type == 'signup'
-        && request.resource.data.memberUid == request.auth.uid
-        && request.resource.data.amount == 300
-        && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasAll(['type','referrerUid','memberUid','amount','status','createdAt'])
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referredBy == request.resource.data.referrerUid
-        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrerUid))
-        && get(/databases/$(database)/documents/users/$(request.resource.data.referrerUid)).data.role == 'member'
-        && request.resource.data.referrerUid != request.auth.uid
-        && !exists(/databases/$(database)/documents/commissions/$(commissionId)));
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
-
 
     match /workerTasks/{taskId} {
       allow create: if isAdmin()
