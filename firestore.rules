@@ -182,6 +182,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /feePayments/{paymentId} {
+      // Customers may submit a payment claim and UTR; only Admin can view or verify it.
+      allow create: if request.resource.data.keys().hasAll(['customerName','phone','plan','amount','utr','paymentMethod','upiId','status','createdAt'])
+        && request.resource.data.customerName is string
+        && request.resource.data.phone is string
+        && request.resource.data.plan in ['website_setup','monthly_growth']
+        && request.resource.data.amount in [1999, 999]
+        && request.resource.data.utr is string
+        && request.resource.data.utr.size() >= 8
+        && request.resource.data.status == 'verification_pending';
+      allow read, update, delete: if isAdmin();
+    }
+
     match /orders/{orderId} {
       allow create: if request.resource.data.keys().hasAll(['shopId','customerName','phone','address','items','total','status'])
         && request.resource.data.customerName is string
