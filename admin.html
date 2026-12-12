@@ -154,4 +154,5 @@ async function loadAll(){
   document.querySelectorAll('[data-save-order]').forEach(b=>b.onclick=async()=>{try{await db.collection('orders').doc(b.dataset.saveOrder).update({status:$('st-'+b.dataset.saveOrder).value,paymentStatus:$('payst-'+b.dataset.saveOrder).value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});show('shopMsg','Order और Payment Status अपडेट हो गया।')}catch(e){show('shopMsg','Order अपडेट नहीं हुआ: '+e.message)}});
  }catch(e){$('shops').textContent='डेटा लोड नहीं हुआ: '+e.message;$('products').textContent='डेटा लोड नहीं हुआ: '+e.message;$('inquiries').textContent='लोड नहीं हुआ: '+e.message;$('orders').textContent='लोड नहीं हुआ: '+e.message}
 }
-</script></body></html>
+</script><script src="portal-features.js"></script>
+</body></html>
