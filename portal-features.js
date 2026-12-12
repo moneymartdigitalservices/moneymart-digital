@@ -24,7 +24,7 @@ function injectHome(){
 function injectAdmin(){
  const dash=document.getElementById('dash');if(!dash||document.getElementById('mmd-admin-tools'))return;
  const box=document.createElement('section');box.id='mmd-admin-tools';box.className='panel';
- box.innerHTML='<h2>Money Mart Digital – Business Controls</h2><p class="muted">Joining Fee, Commission, Sales और Rules का Admin नियंत्रण।</p><form id="mmd-rates"><h3>Joining Fee (₹)</h3><div class="grid"><div><label>Agent Fee</label><input id="mmd-agent-fee" type="number" min="0"></div><div><label>Shopkeeper Fee</label><input id="mmd-shop-fee" type="number" min="0"></div><div><label>Worker Fee</label><input id="mmd-worker-fee" type="number" min="0"></div></div><h3>Commission Rate (%)</h3><div class="grid"><div><label>Agent – Shop Onboarding</label><input id="mmd-agent-onboard" type="number" min="0" max="100" step=".01"></div><div><label>Agent – Promotion / Sales</label><input id="mmd-agent-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Sales</label><input id="mmd-shop-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Customer Inquiry</label><input id="mmd-shop-inquiry" type="number" min="0" max="100" step=".01"></div><div><label>Worker – Completed Work</label><input id="mmd-worker-work" type="number" min="0" max="100" step=".01"></div></div><button type="submit">Fee और Commission सेव करें</button><p id="mmd-rates-msg" class="msg hidden"></p></form><hr><h3>Rules &amp; Regulations अपडेट करें</h3><textarea id="mmd-rules-edit" rows="12" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font:inherit"></textarea><button id="mmd-rules-save" type="button">Rules सेव करें</button><p id="mmd-rules-msg" class="msg hidden"></p><hr><h3>Joining Fee Verification</h3><div id="mmd-joining-approvals">लोड हो रहा है…</div><hr><h3>Sales और Commission Report</h3><div id="mmd-sales-report">लोड हो रहा है…</div>';
+ box.innerHTML='<h2>Money Mart Digital – Business Controls</h2><p class="muted">Joining Fee, Commission, Sales और Rules का Admin नियंत्रण।</p><form id="mmd-rates"><h3>Joining Fee (₹)</h3><div class="grid"><div><label>Agent Fee</label><input id="mmd-agent-fee" type="number" min="0"></div><div><label>Shopkeeper Fee</label><input id="mmd-shop-fee" type="number" min="0"></div><div><label>Worker Fee</label><input id="mmd-worker-fee" type="number" min="0"></div></div><h3>Commission Rate (%)</h3><div class="grid"><div><label>Agent – Shop Onboarding</label><input id="mmd-agent-onboard" type="number" min="0" max="100" step=".01"></div><div><label>Agent – Promotion / Sales</label><input id="mmd-agent-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Sales</label><input id="mmd-shop-sales" type="number" min="0" max="100" step=".01"></div><div><label>Shopkeeper – Customer Inquiry</label><input id="mmd-shop-inquiry" type="number" min="0" max="100" step=".01"></div><div><label>Worker – Completed Work</label><input id="mmd-worker-work" type="number" min="0" max="100" step=".01"></div></div><button type="submit">Fee और Commission सेव करें</button><p id="mmd-rates-msg" class="msg hidden"></p></form><hr><h3>Rules &amp; Regulations अपडेट करें</h3><textarea id="mmd-rules-edit" rows="12" style="width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font:inherit"></textarea><button id="mmd-rules-save" type="button">Rules सेव करें</button><p id="mmd-rules-msg" class="msg hidden"></p><hr><h3>Agent Directory &amp; Referral Members</h3><div id="mmd-agents">लोड हो रहा है…</div><hr><h3>Joining Fee Verification</h3><div id="mmd-joining-approvals">लोड हो रहा है…</div><hr><h3>Sales और Commission Report</h3><div id="mmd-sales-report">लोड हो रहा है…</div>';
  dash.appendChild(box);
  const ids=['mmd-agent-fee','mmd-shop-fee','mmd-worker-fee','mmd-agent-onboard','mmd-agent-sales','mmd-shop-sales','mmd-shop-inquiry','mmd-worker-work'];
  const fields=['agentFee','shopkeeperFee','workerFee','agentOnboardingRate','agentSalesRate','shopkeeperSalesRate','shopkeeperInquiryRate','workerWorkRate'];
@@ -40,6 +40,21 @@ function injectAdmin(){
  async function loadSales(){
   const out=document.getElementById('mmd-sales-report');try{const snap=await db.collection('orders').orderBy('createdAt','desc').limit(200).get();if(snap.empty){out.textContent='अभी कोई बिक्री / Order नहीं है।';return}let total=0;out.innerHTML='';snap.forEach(doc=>{const o=doc.data();total+=Number(o.total||0);const el=document.createElement('div');el.className='item';el.innerHTML='<b>'+esc(o.customerName||'ग्राहक')+'</b> · '+esc(o.phone||'')+'<br>दुकान: '+esc(o.shopName||o.shopId||'')+' · बिक्री: '+money(o.total)+'<br><span class="muted">Shopkeeper Commission: '+money(o.shopkeeperCommission||0)+' · Agent Commission: '+money(o.agentCommission||0)+' · भुगतान: '+esc(o.paymentMethod||'Direct to Shopkeeper')+'</span><br><label>Commission Payout Status</label><select><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option></select><button type="button">Status सेव करें</button>';const sel=el.querySelector('select');sel.value=o.commissionPayoutStatus||'pending';el.querySelector('button').onclick=async()=>{try{await doc.ref.update({commissionPayoutStatus:sel.value,commissionReviewedBy:auth.currentUser.uid,commissionReviewedAt:firebase.firestore.FieldValue.serverTimestamp()});say('mmd-rates-msg','Commission status अपडेट हो गया।')}catch(e){say('mmd-rates-msg','Status अपडेट नहीं हुआ: '+e.message)}};out.appendChild(el)});const sum=document.createElement('p');sum.innerHTML='<b>कुल दर्ज बिक्री: '+money(total)+'</b>';out.prepend(sum)}catch(e){out.textContent='Sales Report लोड नहीं हुई: '+e.message}}
 
+
+ async function loadAgents(){
+  const out=document.getElementById('mmd-agents');
+  try{
+   const snap=await db.collection('users').where('role','==','agent').limit(300).get();
+   if(snap.empty){out.textContent='अभी कोई Agent नहीं है।';return}
+   out.innerHTML='';
+   snap.forEach(doc=>{
+    const x=doc.data(),el=document.createElement('div');el.className='item';
+    el.innerHTML='<b>'+esc(x.name||'Agent')+'</b> · '+esc(x.phone||'')+' · '+esc(x.email||'')+'<br>Referral ID: '+esc(x.referralId||'')+' · स्थिति: '+(x.active?'Active':'Pending')+'<br><button type="button">इस Agent के Referral Members देखें</button><div class="muted"></div>';
+    el.querySelector('button').onclick=async()=>{const area=el.querySelector('.muted');area.textContent='लोड हो रहे हैं…';try{const ms=await db.collection('users').where('referredByAgentUid','==',doc.id).limit(300).get();area.textContent=ms.empty?'कोई Member नहीं।':ms.docs.map(m=>{const v=m.data();return (v.name||'Member')+' · '+(v.phone||'')+' · '+(v.email||'')}).join(' | ')}catch(e){area.textContent='सूची नहीं खुली: '+e.message}};
+    out.appendChild(el);
+   });
+  }catch(e){out.textContent='Agent सूची लोड नहीं हुई: '+e.message}
+ }
  async function loadJoiningPayments(){
   const out=document.getElementById('mmd-joining-approvals');
   try{
@@ -56,7 +71,7 @@ function injectAdmin(){
    });
   }catch(e){out.textContent='Joining Fee सूची लोड नहीं हुई: '+e.message}
  }
- loadSettings();loadSales();loadJoiningPayments();
+ loadSettings();loadSales();loadJoiningPayments();loadAgents();
 }
 
 function injectShopkeeperOrders(){
