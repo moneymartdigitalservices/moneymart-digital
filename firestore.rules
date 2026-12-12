@@ -40,14 +40,18 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.referralId is string
         && (
-          request.resource.data.referredBy == null
+          (request.resource.data.referredBy == null
           || (
             request.resource.data.referredBy is string
             && exists(/databases/$(database)/documents/users/$(request.resource.data.referredBy))
             && get(/databases/$(database)/documents/users/$(request.resource.data.referredBy)).data.role == 'member'
             && request.resource.data.referredBy != uid
-          )
-        )
+          ))
+        && (request.resource.data.referredByAgentUid == null
+          || (request.resource.data.referredByAgentUid is string
+            && exists(/databases/$(database)/documents/users/$(request.resource.data.referredByAgentUid))
+            && get(/databases/$(database)/documents/users/$(request.resource.data.referredByAgentUid)).data.role == 'agent'
+            && request.resource.data.referredByAgentUid != uid))
       ) || (
         signedIn()
         && request.auth.uid == uid
@@ -245,7 +249,7 @@ service cloud.firestore {
         && request.resource.data.status == 'verification_pending'
         && request.resource.data.role in ['agent','shopkeeper','worker']
         && request.resource.data.utr is string
-        && request.resource.data.utr.size() >= 8;
+        && request.resource.data.utr.size() >= 8);
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
