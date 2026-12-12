@@ -111,7 +111,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
       allow update: if isAdmin() || (ownsShop(shopId)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name','category','address','phone','description','logoUrl','posterUrl','bannerUrl','promoState','promoCity','updatedAt']));
+          .hasOnly(['name','category','address','phone','description','logoUrl','posterUrl','bannerUrl','bannerUrls','promoState','promoCity','updatedAt']));
     }
 
     match /products/{productId} {
