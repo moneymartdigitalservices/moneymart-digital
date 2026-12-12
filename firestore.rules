@@ -153,7 +153,7 @@ service cloud.firestore {
         && request.resource.data.customerName is string
         && request.resource.data.phone is string
         && request.resource.data.address is string;
-      allow read: if isAdmin() || ownsShop(resource.data.shopId);
+      allow read: if isAdmin() || ownsShop(resource.data.shopId) || (signedIn() && userData().role == 'agent' && resource.data.agentUid == request.auth.uid);
       allow update: if isAdmin() || (ownsShop(resource.data.shopId)
         && request.resource.data.shopId == resource.data.shopId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']));
