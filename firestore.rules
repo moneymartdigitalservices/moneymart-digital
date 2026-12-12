@@ -117,7 +117,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin() || ownsShop(resource.data.shopId);
     }
 
-    match /serviceRequests/{requestId} {
+    match /publicServices/{serviceId} {\n      allow read: if resource.data.active == true || isAdmin();\n      allow create, update, delete: if isAdmin();\n    }\n\n    match /publicServiceLeads/{leadId} {\n      allow create: if request.resource.data.keys().hasAll(['serviceId','serviceName','workerName','customerName','phone','address','details','status']) && request.resource.data.status == 'new' && request.resource.data.customerName is string && request.resource.data.phone is string && request.resource.data.address is string && request.resource.data.details is string;\n      allow read, update, delete: if isAdmin();\n    }\n\n    match /serviceRequests/{requestId} {
       allow create: if request.resource.data.keys().hasAll(['serviceId','shopId','serviceName','customerName','phone','address','status'])
         && request.resource.data.status == 'new'
         && request.resource.data.customerName is string
