@@ -247,7 +247,7 @@ service cloud.firestore {
         && request.resource.data.status == 'verification_pending'
         && request.resource.data.role in ['agent','shopkeeper','worker']
         && request.resource.data.utr is string
-        && request.resource.data.utr.size() >= 8);
+        && request.resource.data.utr.size() >= 8;
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
