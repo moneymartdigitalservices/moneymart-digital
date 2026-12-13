@@ -2,6 +2,32 @@
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d3a"><title>Master Admin | Money Mart</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172033;font-family:Arial,sans-serif}.top{background:#101d3a;color:#fff;padding:18px 5%;font-weight:bold}.wrap{max-width:1000px;margin:28px auto;padding:0 16px}.panel{background:#fff;border:1px solid #e5e9f0;border-radius:16px;padding:22px;margin:16px 0}h1,h2{color:#101d3a;margin-top:0}label{display:block;font-weight:bold;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font:inherit}button{background:#ff8a24;color:#101d3a;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer;margin-top:14px}.dark{background:#101d3a;color:white}.muted{color:#667085;font-size:14px}.msg{padding:10px;background:#fff4e8;border-radius:8px;margin:12px 0;white-space:pre-wrap}.hidden{display:none}.item{padding:12px;border-bottom:1px solid #e5e9f0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+
+/* Premium dark Master Admin dashboard */
+:root{color-scheme:dark}
+body{background:#080f1f;color:#e8eefb}
+.top{background:linear-gradient(110deg,#050b18,#14294a 65%,#0b172b);border-bottom:1px solid #263b5b;letter-spacing:.6px}
+.wrap{max-width:1120px}
+.panel{background:#111d33;border:1px solid #263b5b;border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.22);color:#e8eefb}
+h1,h2,h3{color:#f5f8ff}
+label{color:#cbd7ea}
+input,select,textarea{background:#0a1426!important;color:#f4f7ff!important;border:1px solid #344968!important;border-radius:10px}
+input::placeholder,textarea::placeholder{color:#8798b4}
+button,.form-toggle{background:#172a47!important;color:#f5f8ff!important;border:1px solid #3b5579!important;border-radius:11px;padding:12px 17px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:background .15s,border-color .15s,transform .15s}
+button:hover,.form-toggle:hover{background:#223d63!important;border-color:#6685b4!important;transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.dark{background:#070e1b!important;color:#fff!important;border-color:#31435f!important}
+.form-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.form-toggle:after{content:'＋';font-size:20px}
+.form-toggle[aria-expanded="true"]:after{content:'−'}
+.admin-collapsible-form{background:#0c172a;border:1px solid #263b5b;border-radius:14px;padding:15px}
+.item{background:#0c172a;border:1px solid #263b5b;border-radius:12px;margin:10px 0;padding:14px;color:#e8eefb}
+.muted{color:#9fb0ca}
+.msg{background:#1a2b46;color:#eaf1ff;border:1px solid #334d70}
+hr{border:0;border-top:1px solid #2a3d5a;margin:22px 0}
+a{color:#9fc5ff}
+#dash>.panel:first-child{background:linear-gradient(120deg,#142744,#0e192d)}
+@media(max-width:600px){.wrap{padding:0 10px;margin:14px auto}.panel{padding:15px}.grid{grid-template-columns:1fr}button{max-width:100%}}
 </style></head><body><header class="top">MONEY MART · MASTER ADMIN</header><main class="wrap">
 <section id="login" class="panel"><h1>Admin Login</h1><p class="muted">केवल अधिकृत Master Admin लॉगिन करें।</p><label>Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><button id="loginBtn" type="button" onclick="var m=document.getElementById('loginMsg');m.textContent='Login बटन काम कर रहा है। Firebase से संपर्क किया जा रहा है…';m.classList.remove('hidden');if(typeof window.adminLoginClick==='function'){window.adminLoginClick()}else{m.textContent='तकनीकी त्रुटि: '+(window.__adminLoadError||('Firebase SDK: '+typeof window.firebase+' | Config: '+typeof window.firebaseConfig+' | Login function: '+typeof window.adminLoginClick))+'. पेज को रीफ्रेश करें।'}">Login</button><div id="loginMsg" class="msg hidden"></div></section>
 <section id="dash" class="hidden"><div class="panel"><h1>Master Admin Dashboard</h1><p id="who" class="muted"></p><button id="logout" class="dark">Logout</button></div>
