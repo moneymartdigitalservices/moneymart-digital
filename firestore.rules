@@ -60,8 +60,8 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.phone is string
         && request.resource.data.shopId is string
-        && request.resource.data.active == false
-        && request.resource.data.joiningFeeStatus == 'pending'
+        && ((request.resource.data.active == false && request.resource.data.joiningFeeStatus == 'pending')
+          || (request.resource.data.active == true && request.resource.data.joiningFeeStatus == 'not_required'))
       ) || (
         signedIn()
         && request.auth.uid == uid
