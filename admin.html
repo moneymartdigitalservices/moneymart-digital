@@ -51,7 +51,7 @@ $('shopName').addEventListener('input',()=>{if(!$('shopId').dataset.manual)$('sh
 $('shopId').addEventListener('input',()=>{$('shopId').dataset.manual='1';$('shopId').value=$('shopId').value.toLowerCase().replace(/[^a-z0-9-]/g,'')});
 const creatorApp=firebase.initializeApp(window.firebaseConfig,'accountCreator'),creatorAuth=creatorApp.auth();
 $('shopForm').onsubmit=async e=>{e.preventDefault();const saveBtn=$('shopForm').querySelector('button[type="submit"]');saveBtn.disabled=true;saveBtn.textContent='दुकान बनाई जा रही है…';let createdUser=null;try{
- const id=$('shopId').value.trim()||makeShopId($('shopName').value),email=$('ownerEmail').value.trim().toLowerCase(),password=$('ownerPassword').value,name=$('shopName').value.trim(),phone=$('ownerPhone').value.replace(/\\D/g,'');
+ const id=$('shopId').value.trim()||makeShopId($('shopName').value),email=$('ownerEmail').value.trim().toLowerCase(),password=$('ownerPassword').value,name=$('shopName').value.trim(),phone=$('ownerPhone').value.replace(/\D/g,'');
  if(!name)throw new Error('दुकान का नाम लिखें।');if(!/^[6-9][0-9]{9}$/.test(phone))throw new Error('सही मोबाइल नंबर भरें।');
  if(password.length<6)throw new Error('Password कम से कम 6 अक्षर का होना चाहिए।');
  if(!/^[a-z0-9][a-z0-9-]{0,48}[a-z0-9]$/.test(id))throw new Error('Shop ID कम से कम 2 अक्षर की हो और केवल छोटे English अक्षर, अंक या hyphen रखें।');
