@@ -129,6 +129,8 @@ async function loadPublicPaymentSettings(){
   if(snap.exists)currentPaymentConfig={...currentPaymentConfig,...snap.data()};
  }catch(e){console.warn('Payment settings unavailable; using existing defaults.',e)}
  const amount=Math.max(0,Number(currentPaymentConfig.shopkeeperMonthlyFee??999));
+ const setup=document.querySelector('.price:not(.featured)');
+ if(setup){const setupLinks=setup.querySelectorAll('a'),setupUri=makePaymentUri(currentPaymentConfig.upiId,1999,'Website Setup Fee');if(setupLinks[0]){setupLinks[0].href='tez://upi/pay?'+setupUri.split('?')[1];setupLinks[0].dataset.upi=setupUri;}if(setupLinks[1])setupLinks[1].href=setupUri;}
  const featured=document.querySelector('.price.featured');
  if(featured){
   const price=featured.querySelector('.amount');if(price)price.innerHTML='₹'+amount.toLocaleString('en-IN')+' <small style="font-size:14px">/माह</small>';
@@ -143,7 +145,7 @@ async function loadPublicPaymentSettings(){
  if(bank){
   const rows=[['Account Holder',currentPaymentConfig.accountHolder],['Bank',currentPaymentConfig.bankName],['Account Number',currentPaymentConfig.accountNumber],['IFSC',currentPaymentConfig.ifsc],['Branch',currentPaymentConfig.branch]].filter(x=>x[1]);
   bank.style.display=rows.length?'block':'none';
-  bank.textContent=rows.length?'Bank Transfer Details\\n'+rows.map(x=>x[0]+': '+x[1]).join('\\n'):'';
+  bank.textContent=rows.length?'Bank Transfer Details\n'+rows.map(x=>x[0]+': '+x[1]).join('\n'):'';
  }
 }
 loadPublicPaymentSettings();
