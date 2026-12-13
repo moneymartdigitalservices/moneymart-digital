@@ -157,4 +157,33 @@ async function loadAll(){
  }catch(e){$('shops').textContent='डेटा लोड नहीं हुआ: '+e.message;$('products').textContent='डेटा लोड नहीं हुआ: '+e.message;$('inquiries').textContent='लोड नहीं हुआ: '+e.message;$('orders').textContent='लोड नहीं हुआ: '+e.message}
 }
 </script><script src="portal-features.js"></script>
+
+<style>
+.form-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#eaf0fb;color:#101d3a;border:1px solid #cbd6e8;border-radius:12px;padding:14px 16px;margin:12px 0;font-size:15px}
+.form-toggle:after{content:'＋';font-size:20px}
+.form-toggle[aria-expanded="true"]:after{content:'−'}
+.admin-collapsible-form{margin-top:10px;padding:14px;background:#f8faff;border:1px solid #e2e8f0;border-radius:12px}
+</style>
+<script>
+(function(){
+ const labels={
+  shopForm:'🏪 नई दुकान जोड़ने का फॉर्म खोलें',
+  publicServiceForm:'🛠️ नई सर्विस जोड़ें / अपडेट करें',
+  purchaseCommissionForm:'💰 Purchase Commission जोड़ें',
+  workerForm:'👷 नया Worker अकाउंट बनाएँ',
+  taskForm:'📋 Worker को नया काम Assign करें'
+ };
+ Object.entries(labels).forEach(([id,label])=>{
+  const form=document.getElementById(id);if(!form||form.dataset.boxButtonReady)return;
+  form.dataset.boxButtonReady='1';
+  const btn=document.createElement('button');btn.type='button';btn.className='form-toggle';btn.dataset.adminFormToggle='1';btn.textContent=label;btn.setAttribute('aria-expanded','false');
+  form.classList.add('admin-collapsible-form');form.hidden=true;
+  btn.addEventListener('click',()=>{
+   const opening=form.hidden;form.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));
+   if(opening)btn.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  form.parentNode.insertBefore(btn,form);
+ });
+})();
+</script>
 </body></html>
