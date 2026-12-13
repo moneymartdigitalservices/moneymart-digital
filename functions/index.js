@@ -89,7 +89,7 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
   const address = cleanText(d.address, 300);
   const shopId = cleanText(d.shopId || ((shopName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,35) || "shop") + "-" + Math.random().toString(36).slice(2,7)), 50).toLowerCase();
   if (!["shopkeeper", "worker"].includes(role)) throw new HttpsError("invalid-argument", "केवल Shopkeeper या Worker अकाउंट बनाया जा सकता है।");
-  if (!name || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone) || utr.length < 8) {
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone) || utr.length < 8) {
     throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल, Password और भुगतान का UTR भरें।");
   }
   if (role === "shopkeeper" && !/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(shopId)) throw new HttpsError("invalid-argument", "Shop ID सही नहीं है।");
