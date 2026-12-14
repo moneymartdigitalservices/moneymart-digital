@@ -39,7 +39,7 @@ a{color:#9fc5ff}
 <div><label>Agent फीस (₹, एक बार)</label><input id="adminAgentFee" type="number" min="0" step="1" required></div>
 
 <div><label>Worker फीस (₹)</label><input id="adminWorkerFee" type="number" min="0" step="1" required></div>
-<div><label>Customer फीस (₹)</label><input id="adminCustomerFee" type="number" min="0" step="1" required></div>
+
 <div><label>नई फीस लागू होने की तारीख</label><input id="adminFeeEffectiveDate" type="date" required></div>
 </div><button type="submit">Membership Fees सेव करें</button></form>
 <div id="membershipFeeMsg" class="msg hidden"></div><h3>Fees Change History</h3><div id="membershipFeeHistory">रिकॉर्ड लोड हो रहे हैं…</div>
@@ -89,7 +89,7 @@ async function loadMembershipFees(){
  const defaults={agentFee:299,shopkeeperFee:0,workerFee:0,customerFee:0};
  try{
   const s=await db.collection('platformSettings').doc('main').get(),f={...defaults,...(s.exists?s.data():{})};
-  $('adminAgentFee').value=Number(f.agentFee);$('adminWorkerFee').value=Number(f.workerFee);$('adminCustomerFee').value=Number(f.customerFee);
+  $('adminAgentFee').value=Number(f.agentFee);$('adminWorkerFee').value=Number(f.workerFee);
   $('adminFeeEffectiveDate').value=f.effectiveDate||new Date().toISOString().slice(0,10);
   const hist=await db.collection('feeChangeAudit').orderBy('changedAt','desc').limit(30).get();
   $('membershipFeeHistory').innerHTML=hist.empty?'अभी कोई बदलाव नहीं हुआ।':'';
