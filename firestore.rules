@@ -206,6 +206,7 @@ service cloud.firestore {
         && request.resource.data.customerName is string
         && request.resource.data.phone is string
         && request.resource.data.plan in ['website_setup','monthly_growth']
+        && (request.resource.data.plan != 'monthly_growth' || (request.resource.data.shopId is string && request.resource.data.shopId.size() > 0 && exists(/databases/$(database)/documents/shops/$(request.resource.data.shopId))))
         && request.resource.data.amount is number
         && request.resource.data.amount >= 0
         && request.resource.data.amount <= 100000
