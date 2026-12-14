@@ -67,16 +67,16 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.resource.data.role == 'agent'
         && request.resource.data.email == request.auth.token.email
-        && ((request.resource.data.active == false && request.resource.data.joiningFeeStatus == 'pending')
-          || (request.resource.data.active == true && request.resource.data.joiningFeeStatus == 'not_required'))
+        && request.resource.data.active == false
+        && request.resource.data.joiningFeeStatus == 'pending'
         && request.resource.data.name is string
       ) || (
         signedIn()
         && request.auth.uid == uid
         && request.resource.data.role == 'worker'
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.active == false
-        && request.resource.data.joiningFeeStatus == 'pending'
+        && ((request.resource.data.active == false && request.resource.data.joiningFeeStatus == 'pending')
+          || (request.resource.data.active == true && request.resource.data.joiningFeeStatus == 'not_required'))
         && request.resource.data.name is string
       ) || (
         isAdmin()
