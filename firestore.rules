@@ -249,12 +249,18 @@ service cloud.firestore {
     }
     // Joining fee claims are private to the applicant and Admin; approval is Admin-only.
     match /joiningPayments/{paymentId} {
-      allow create: if signedIn()
+      allow create: if (signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'verification_pending'
         && request.resource.data.role in ['agent','shopkeeper','worker']
         && request.resource.data.utr is string
-        && request.resource.data.utr.size() >= 8;
+        && request.resource.data.utr.size() >= 8)
+        || (isAdmin()
+        && request.resource.data.role == 'worker'
+        && request.resource.data.status == 'verification_pending'
+        && request.resource.data.uid is string
+        && request.resource.data.utr is string
+        && request.resource.data.utr.size() >= 8);
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
