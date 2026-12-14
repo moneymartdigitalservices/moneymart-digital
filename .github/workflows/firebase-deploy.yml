@@ -23,6 +23,19 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Validate Cloud Functions syntax
+        run: node --check index.js
+        working-directory: functions
+
+      - name: Check Firebase deployment secret
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::GitHub Actions secret FIREBASE_SERVICE_ACCOUNT is missing. Add the Firebase service-account JSON in Repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
