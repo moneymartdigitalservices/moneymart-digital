@@ -222,7 +222,7 @@ document.getElementById('inquiryForm').addEventListener('submit',async function(
 (function(){
  const defaults={agentFee:299,shopkeeperFee:1999,workerFee:0,customerFee:0};
  const money=v=>Number(v||0)===0?'मुफ्त':'₹'+Number(v).toLocaleString('en-IN');
- const dbx=(window.inquiryDb||window.db);
+ const dbx=inquiryDb;
  function render(f){
   document.getElementById('publicAgentFee').textContent=money(f.agentFee);
   document.getElementById('publicShopkeeperFee').textContent=money(f.shopkeeperFee);
