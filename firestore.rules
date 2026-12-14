@@ -237,6 +237,11 @@ service cloud.firestore {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+    // Membership fee audit history: visible only to Admin.
+    match /feeChangeAudit/{changeId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
     // Publicly visible Rules & Regulations, editable only by Admin.
     match /publicContent/{contentId} {
       allow read: if true;
