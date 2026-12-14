@@ -21,7 +21,12 @@ async function load(){ $('shops').textContent='दुकानें लोड �
  const [ss,ps,sv]=await Promise.all([db.collection('shops').where('active','==',true).get(),db.collection('products').where('active','==',true).get(),db.collection('services').where('active','==',true).get()]);
  allShops=ss.docs.map(d=>({id:d.id,...d.data()}));allProducts=ps.docs.map(d=>({id:d.id,...d.data()}));allServices=sv.docs.map(d=>({id:d.id,...d.data()}));
  const cat=$('category');cat.innerHTML='<option value="">सभी दुकानें</option>'+allShops.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
- renderShops();renderProducts();renderServices();renderSelectedShopBanner();
+ renderShops();renderProducts();renderServices();
+ const requestedShop=new URLSearchParams(location.search).get('shop');
+ if(requestedShop&&allShops.some(x=>x.id===requestedShop)){
+  selectedShop=requestedShop;$('category').value=requestedShop;renderShops();renderSelectedShopBanner();renderProducts();
+  setTimeout(()=>$('selectedShopBanner').scrollIntoView({behavior:'smooth',block:'start'}),150);
+ }else{renderSelectedShopBanner();}
  }catch(e){$('shops').textContent='डेटा लोड नहीं हुआ: '+e.message;$('products').textContent='Firebase Rules और active:true डेटा जाँचें।'}}
 function renderShops(){
 const q=$('search').value.toLowerCase();const list=allShops.filter(s=>!q||String(s.name||'').toLowerCase().includes(q)||String(s.category||'').toLowerCase().includes(q));
