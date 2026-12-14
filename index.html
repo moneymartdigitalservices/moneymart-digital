@@ -168,12 +168,20 @@ function safeVendor(s){return String(s??'').replace(/[&<>"']/g,function(ch){if(c
 const sampleShopPosters=[
 {name:'किराना एवं जनरल स्टोर',tag:'महीने भर की बचत',offer:'हर दिन के जरूरी सामान',emoji:'🛒',bg:'linear-gradient(135deg,#087f5b,#b7e4c7)'},
 {name:'कपड़े एवं फैशन',tag:'नया कलेक्शन',offer:'फैशन अब आपके शहर में',emoji:'👗',bg:'linear-gradient(135deg,#9c36b5,#f3d9fa)'},
+{name:'मेडिकल एवं फार्मेसी',tag:'आपकी सेहत',offer:'दवाइयाँ और हेल्थ केयर',emoji:'💊',bg:'linear-gradient(135deg,#2b8a3e,#b2f2bb)'},
 {name:'मोबाइल एवं एक्सेसरीज़',tag:'मोबाइल ऑफर',offer:'फोन और एक्सेसरीज़',emoji:'📱',bg:'linear-gradient(135deg,#1864ab,#a5d8ff)'},
 {name:'जूते एवं चप्पल',tag:'स्टाइल कलेक्शन',offer:'हर कदम पर नया अंदाज़',emoji:'👟',bg:'linear-gradient(135deg,#d9480f,#ffd8a8)'},
-{name:'मेडिकल एवं फार्मेसी',tag:'आपकी सेहत',offer:'दवाइयाँ और हेल्थ केयर',emoji:'💊',bg:'linear-gradient(135deg,#2b8a3e,#b2f2bb)'},
-{name:'कॉस्मेटिक्स एवं ब्यूटी',tag:'ब्यूटी कलेक्शन',offer:'खूबसूरती का नया अंदाज़',emoji:'💄',bg:'linear-gradient(135deg,#c2255c,#fcc2d7)'}
+{name:'कॉस्मेटिक्स एवं ब्यूटी',tag:'ब्यूटी कलेक्शन',offer:'खूबसूरती का नया अंदाज़',emoji:'💄',bg:'linear-gradient(135deg,#c2255c,#fcc2d7)'},
+{name:'इलेक्ट्रॉनिक्स एवं होम अप्लायंस',tag:'स्मार्ट खरीदारी',offer:'घर और ऑफिस के इलेक्ट्रॉनिक सामान',emoji:'📺',bg:'linear-gradient(135deg,#364fc7,#bac8ff)'},
+{name:'बेकरी एवं मिठाई',tag:'ताज़ा और स्वादिष्ट',offer:'केक, मिठाई और नमकीन',emoji:'🎂',bg:'linear-gradient(135deg,#a15c07,#ffe8a1)'},
+{name:'डेयरी एवं दूध उत्पाद',tag:'रोज़ाना ताज़गी',offer:'दूध, दही, पनीर और घी',emoji:'🥛',bg:'linear-gradient(135deg,#0b7285,#c5f6fa)'},
+{name:'रेस्टोरेंट एवं फास्ट फूड',tag:'स्वाद का मज़ा',offer:'लज़ीज़ खाना और फास्ट फूड',emoji:'🍔',bg:'linear-gradient(135deg,#c92a2a,#ffc9c9)'},
+{name:'स्टेशनरी एवं बुक स्टोर',tag:'पढ़ाई की तैयारी',offer:'किताबें, कॉपी और स्टेशनरी',emoji:'📚',bg:'linear-gradient(135deg,#5f3dc4,#d0bfff)'},
+{name:'हार्डवेयर एवं बिल्डिंग मटेरियल',tag:'मजबूत निर्माण',offer:'घर बनाने और मरम्मत का सामान',emoji:'🔧',bg:'linear-gradient(135deg,#495057,#ced4da)'},
+{name:'गिफ्ट एवं खिलौने',tag:'खुशियों के उपहार',offer:'हर मौके के लिए खास गिफ्ट',emoji:'🎁',bg:'linear-gradient(135deg,#c2255c,#faa2c1)'},
+{name:'सैलून एवं ब्यूटी पार्लर',tag:'नया लुक, नया अंदाज़',offer:'हेयर कट और ब्यूटी सर्विस',emoji:'💇',bg:'linear-gradient(135deg,#862e9c,#eebefa)'}
 ];
-function samplePosterCards(){return sampleShopPosters.map(s=>'<a class="vendor-card sample-vendor" href="shopkeeper-register.html"><div class="vendor-poster sample-art" style="background:'+s.bg+'"><span>'+s.emoji+'</span><b>'+s.tag+'</b><small>'+s.offer+'</small><i>उदाहरण पोस्टर</i></div><div class="vendor-meta"><span class="vendor-logo">'+s.emoji+'</span><div><b>'+s.name+'</b><small>अपनी दुकान जोड़ें</small></div></div></a>').join('')}
+function samplePosterCards(){return sampleShopPosters.map(s=>'<a class="vendor-card sample-vendor" href="shopkeeper-register.html"><div class="vendor-poster sample-art" style="background:'+s.bg+'"><span>'+s.emoji+'</span><b>'+s.tag+'</b><small>'+s.offer+'</small><i>अपनी दुकान का पोस्टर लगवाएँ</i></div><div class="vendor-meta"><span class="vendor-logo">'+s.emoji+'</span><div><b>'+s.name+'</b><small>अपनी दुकान जोड़ें</small></div></div></a>').join('')}
 async function loadVendorStrip(){const track=document.getElementById('vendorTrack');try{const snap=await vendorDb.collection('shops').get();const shops=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.active!==false);const cards=shops.map(s=>{const name=safeVendor(s.name||'दुकान');const poster=safeVendor(s.posterUrl||s.bannerUrl||s.logoUrl||'');const logo=safeVendor(s.logoUrl||'');const img=poster?'<img src="'+poster+'" alt="'+name+' poster" loading="lazy">':'<span class="vendor-logo">'+name.charAt(0)+'</span>';const logoHtml=logo?'<img src="'+logo+'" alt="">':'<span class="vendor-logo" style="width:42px;height:42px;font-size:19px">'+name.charAt(0)+'</span>';return '<a class="vendor-card" href="market.html?shop='+encodeURIComponent(s.id)+'"><div class="vendor-poster">'+img+'</div><div class="vendor-meta">'+logoHtml+'<div><b>'+name+'</b><small>'+safeVendor(s.category||'Online Shop')+'</small></div></div></a>'}).join('');const samples=samplePosterCards();track.innerHTML=cards+samples+cards+samples}catch(e){track.innerHTML=samplePosterCards()+samplePosterCards()}}
 
 loadVendorStrip();
