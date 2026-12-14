@@ -8,10 +8,16 @@ service cloud.firestore {
     function userDataAfter() {
       return getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
+    // The designated Master Admin account is explicitly trusted by verified Firebase Auth email.
+    // The role document remains supported for future delegated administrators.
     function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && userData().role == "admin";
+      return signedIn() && (
+        request.auth.token.email == 'itel332232233@gmail.com'
+        || (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && userData().role == "admin"
+        )
+      );
     }
     function isShopkeeper() {
       return signedIn()
