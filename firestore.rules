@@ -249,6 +249,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     // Joining fee claims are private to the applicant and Admin; approval is Admin-only.
+    // Joining fee claims cover Agent, Shopkeeper, Worker, and Member; only Admin verifies them.
     match /joiningPayments/{paymentId} {
       allow create: if (signedIn()
         && request.resource.data.uid == request.auth.uid
