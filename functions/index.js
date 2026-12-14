@@ -89,19 +89,20 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
   const address = cleanText(d.address, 300);
   const shopId = cleanText(d.shopId || ((shopName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,35) || "shop") + "-" + Math.random().toString(36).slice(2,7)), 50).toLowerCase();
   if (!["shopkeeper", "worker"].includes(role)) throw new HttpsError("invalid-argument", "केवल Shopkeeper या Worker अकाउंट बनाया जा सकता है।");
-  const settingsSnap = role === "worker" ? await db.collection("platformSettings").doc("main").get() : null;
-  const settings = settingsSnap && settingsSnap.exists ? settingsSnap.data() : {};
-  const workerFee = role === "worker" ? Math.max(0, Number(settings.workerFee) || 0) : 0;
-  if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone) || (role === "worker" && workerFee > 0 && utr.length < 8)) {
-    throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल और Password भरें। Worker की फीस लागू होने पर UTR भी जरूरी है।");
+  const settingsSnap = await db.collection("platformSettings").doc("main").get();
+  const settings = settingsSnap.exists ? settingsSnap.data() : {};
+  const joiningFee = Math.max(0, Number(role === "shopkeeper" ? (settings.shopkeeperFee ?? 1999) : (settings.workerFee ?? 0)) || 0);
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6 || !/^[6-9][0-9]{9}$/.test(phone) || (joiningFee > 0 && utr.length < 8)) {
+    throw new HttpsError("invalid-argument", "नाम, सही Email, 10 अंकों का मोबाइल और Password भरें। Joining Fee लागू होने पर UTR भी जरूरी है।");
   }
   if (role === "shopkeeper" && !/^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/.test(shopId)) throw new HttpsError("invalid-argument", "Shop ID सही नहीं है।");
   if (role === "shopkeeper" && (await db.collection("shops").doc(shopId).get()).exists) throw new HttpsError("already-exists", "यह Shop ID पहले से मौजूद है।");
   let created;
   try {
     created = await getAuth().createUser({ email, password, disabled: false });
+    const free = joiningFee === 0;
     const userData = {
-      role, name, email, phone, active: role === "shopkeeper" || workerFee === 0, joiningFeeStatus: role === "shopkeeper" || workerFee === 0 ? "not_required" : "pending",
+      role, name, email, phone, active: free, joiningFeeStatus: free ? "not_required" : "pending",
       createdByAgentUid: isAgent ? request.auth.uid : null,
       createdByAdminUid: isAdmin ? request.auth.uid : null,
       createdAt: FieldValue.serverTimestamp()
@@ -112,16 +113,24 @@ exports.createManagedPartnerAccount = onCall({ region: REGION, timeoutSeconds: 6
       batch.set(db.collection("shops").doc(shopId), {
         name: shopName, category, address, phone, ownerUid: created.uid,
         createdByAgentUid: isAgent ? request.auth.uid : null,
-        active: true, createdAt: FieldValue.serverTimestamp()
+        active: free, createdAt: FieldValue.serverTimestamp()
+      });
+    }
+    if (!free) {
+      batch.set(db.collection("joiningPayments").doc(), {
+        uid: created.uid, role, amount: joiningFee, utr,
+        submittedBy: request.auth.uid, status: "verification_pending",
+        createdAt: FieldValue.serverTimestamp()
       });
     }
     await batch.commit();
-    if (role === "worker" && workerFee > 0) {
-      await db.collection("joiningPayments").add({ uid: created.uid, role, amount: workerFee, utr, status: "verification_pending", submittedBy: request.auth.uid, createdAt: FieldValue.serverTimestamp() });
-    }
-    return { ok: true, uid: created.uid, role, email, shopId: role === "shopkeeper" ? shopId : null, joiningFeeStatus: role === "shopkeeper" || workerFee === 0 ? "not_required" : "pending" };
+    return { ok: true, uid: created.uid, role, email, shopId: role === "shopkeeper" ? shopId : null, joiningFeeStatus: free ? "not_required" : "pending", joiningFee };
   } catch (error) {
-    if (created && created.uid) { try { await db.collection("users").doc(created.uid).delete(); } catch (_) {} if (role === "shopkeeper") { try { await db.collection("shops").doc(shopId).delete(); } catch (_) {} } try { await getAuth().deleteUser(created.uid); } catch (_) {} }
+    if (created && created.uid) {
+      try { await db.collection("users").doc(created.uid).delete(); } catch (_) {}
+      if (role === "shopkeeper") { try { await db.collection("shops").doc(shopId).delete(); } catch (_) {} }
+      try { await getAuth().deleteUser(created.uid); } catch (_) {}
+    }
     if (error instanceof HttpsError) throw error;
     if (error.code === "auth/email-already-exists") throw new HttpsError("already-exists", "यह Email पहले से मौजूद है।");
     console.error("createManagedPartnerAccount failed", error);
