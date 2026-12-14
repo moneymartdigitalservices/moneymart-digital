@@ -223,10 +223,10 @@ async function loadAll(){
 </script><script src="portal-features.js"></script>
 
 <style>
-.form-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#eaf0fb;color:#101d3a;border:1px solid #cbd6e8;border-radius:12px;padding:14px 16px;margin:12px 0;font-size:15px}
+.form-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#172a47!important;color:#f5f8ff!important;border:1px solid #3b5579!important;border-radius:12px;padding:14px 16px;margin:12px 0;font-size:15px;font-weight:700}
 .form-toggle:after{content:'＋';font-size:20px}
 .form-toggle[aria-expanded="true"]:after{content:'−'}
-.admin-collapsible-form{margin-top:10px;padding:14px;background:#f8faff;border:1px solid #e2e8f0;border-radius:12px}
+.admin-collapsible-form{margin-top:10px;padding:14px;background:#0c172a;border:1px solid #263b5b;border-radius:12px;color:#e8eefb}
 </style>
 <script>
 const productsToggle=document.getElementById('productsToggle'),productsBox=document.getElementById('products');if(productsToggle&&productsBox){productsToggle.addEventListener('click',()=>{const opening=productsBox.hidden;productsBox.hidden=!opening;productsToggle.setAttribute('aria-expanded',String(opening));if(opening)productsBox.scrollIntoView({behavior:'smooth',block:'nearest'});});}
@@ -234,6 +234,7 @@ const productsToggle=document.getElementById('productsToggle'),productsBox=docum
  const labels={
   shopForm:'🏪 नई दुकान जोड़ने का फॉर्म खोलें',
   publicServiceForm:'🛠️ नई सर्विस जोड़ें / अपडेट करें',
+  membershipFeeForm:'💳 Membership Fees सेट करें',
   purchaseCommissionForm:'💰 Purchase Commission जोड़ें',
   workerForm:'👷 नया Worker अकाउंट बनाएँ',
   taskForm:'📋 Worker को नया काम Assign करें'
