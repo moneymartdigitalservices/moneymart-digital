@@ -67,8 +67,8 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.resource.data.role == 'agent'
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.active == false
-        && request.resource.data.joiningFeeStatus == 'pending'
+        && ((request.resource.data.active == false && request.resource.data.joiningFeeStatus == 'pending')
+          || (request.resource.data.active == true && request.resource.data.joiningFeeStatus == 'not_required'))
         && request.resource.data.name is string
       ) || (
         signedIn()
@@ -113,7 +113,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
       allow update: if isAdmin() || (ownsShop(shopId)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name','category','address','phone','description','logoUrl','posterUrl','bannerUrl','bannerUrls','promoState','promoCity','updatedAt']));
+          .hasOnly(['name','category','address','phone','description','logoUrl','posterUrl','bannerUrl','bannerUrls','ownerPhotoUrl','promoState','promoCity','updatedAt']));
     }
 
     match /products/{productId} {
