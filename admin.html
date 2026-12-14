@@ -34,10 +34,10 @@ a{color:#9fc5ff}
 <div class="panel"><h2>नई दुकान जोड़ें</h2><p class="muted">Free प्लान में यहीं से दुकानदार का Email और Password अकाउंट बनेगा। Admin लॉगिन सुरक्षित रहेगा और Firebase UID दुकान से जुड़ जाएगी।</p><form id="shopForm"><div class="grid"><div><label>दुकान का नाम</label><input id="shopName" required></div><div><label>Shop ID (अपने-आप बनेगी)</label><input id="shopId" required pattern="[a-z0-9-]+" title="छोटे English अक्षर, अंक और hyphen"></div><div><label>दुकानदार का मोबाइल</label><input id="ownerPhone" type="tel" required maxlength="10"></div><div><label>दुकानदार का Email</label><input id="ownerEmail" type="email" required autocomplete="off"></div><div><label>दुकानदार का नया Password</label><input id="ownerPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="कम से कम 6 अक्षर"></div><div><label>दुकान की कैटेगरी</label><input id="shopCategory" placeholder="जैसे Grocery, Fashion"></div><div><label>दुकान का पता</label><input id="shopAddress"></div><div><label>Logo Image URL</label><input id="shopLogo" type="file" accept="image/*"></div><div><label>Poster / Banner Image</label><input id="shopPoster" type="file" accept="image/*"></div><div><label>Promotional Banners (अधिकतम 5)</label><input id="shopBanners" type="file" accept="image/*" multiple></div></div><button type="button" onclick="openFreeAI(&quot;logo&quot;,document.getElementById(&quot;shopName&quot;).value,document.getElementById(&quot;shopCategory&quot;).value)">✨ Free AI Logo बनाएँ</button><button type="button" onclick="openFreeAI(&quot;poster&quot;,document.getElementById(&quot;shopName&quot;).value,document.getElementById(&quot;shopCategory&quot;).value)">✨ Free AI Poster बनाएँ</button><button type="submit">दुकान और Shopkeeper Profile सेव करें</button></form><div id="shopMsg" class="msg hidden"></div></div>
 <div class="panel"><h2>अलग Services प्रबंधन</h2><p class="muted">यह सेवाएँ दुकानदारों के सामान और Orders से अलग रहेंगी। WhatsApp नंबर 91 सहित लिखें, जैसे 919876543210।</p><form id="publicServiceForm"><input id="publicServiceId" type="hidden"><div class="grid"><div><label>सर्विस का नाम</label><input id="publicServiceName" required></div><div><label>कैटेगरी</label><input id="publicServiceCategory" required></div><div><label>काम करने वाले का नाम</label><input id="publicServiceWorker" required></div><div><label>WhatsApp नंबर (91 सहित)</label><input id="publicServiceWhatsapp" required inputmode="numeric"></div><div><label>शहर / सर्विस क्षेत्र</label><input id="publicServiceArea"></div><div><label>फोटो URL (वैकल्पिक)</label><input id="publicServiceImage" type="url"></div></div><label>सर्विस का विवरण</label><input id="publicServiceDescription"><button type="submit">सर्विस सेव / अपडेट करें</button><button type="button" class="dark" id="publicServiceReset">नया फॉर्म</button></form><div id="publicServiceMsg" class="msg hidden"></div><h3>जुड़ी हुई सर्विस</h3><div id="publicServices">लोड हो रही हैं…</div></div><div class="panel"><h2>सभी दुकानें</h2><div id="shops">लोड हो रहा है…</div></div><div class="panel"><h2>सभी प्रोडक्ट</h2><button type="button" class="form-toggle" id="productsToggle" aria-expanded="false">📦 सभी Products देखें</button><div id="products" class="admin-collapsible-form" hidden>लोड हो रहे हैं…</div></div><div class="panel"><h2>Customer Inquiries</h2><label for="inquirySearch">Inquiry खोजें (नाम, मोबाइल, सर्विस या मैसेज)</label><input id="inquirySearch" type="search" placeholder="नाम / मोबाइल / सर्विस लिखें"><div id="inquiries">लोड हो रही हैं…</div></div>
 <div class="panel" id="membershipFeeAdmin"><h2>Membership Fees Control</h2>
-<p class="muted">केवल Master Admin इन चारों सदस्यता शुल्कों को कभी भी बदल सकता है। बदलाव की प्रभावी तारीख भरें। पुरानी paid active membership पर नया शुल्क पिछली तारीख से लागू नहीं होगा।</p>
+<p class="muted">Agent की Joining Fee Admin तय करेगा। Shopkeeper और Customer की Joining Fee ₹0 है। Worker की फीस Admin चाहे तो ₹0 रखे या बदल सकता है। नई फीस की प्रभावी तारीख दर्ज करें; पहले से paid membership पर पिछली तारीख से बदलाव लागू नहीं होगा।</p>
 <form id="membershipFeeForm"><div class="grid">
 <div><label>Agent फीस (₹, एक बार)</label><input id="adminAgentFee" type="number" min="0" step="1" required></div>
-<div><label>दुकानदार फीस (₹, सालाना)</label><input id="adminShopkeeperFee" type="number" min="0" step="1" required></div>
+
 <div><label>Worker फीस (₹)</label><input id="adminWorkerFee" type="number" min="0" step="1" required></div>
 <div><label>Customer फीस (₹)</label><input id="adminCustomerFee" type="number" min="0" step="1" required></div>
 <div><label>नई फीस लागू होने की तारीख</label><input id="adminFeeEffectiveDate" type="date" required></div>
@@ -86,10 +86,10 @@ auth.onAuthStateChanged(async user=>{
 });
 
 async function loadMembershipFees(){
- const defaults={agentFee:299,shopkeeperFee:1999,workerFee:0,customerFee:0};
+ const defaults={agentFee:299,shopkeeperFee:0,workerFee:0,customerFee:0};
  try{
   const s=await db.collection('platformSettings').doc('main').get(),f={...defaults,...(s.exists?s.data():{})};
-  $('adminAgentFee').value=Number(f.agentFee);$('adminShopkeeperFee').value=Number(f.shopkeeperFee);$('adminWorkerFee').value=Number(f.workerFee);$('adminCustomerFee').value=Number(f.customerFee);
+  $('adminAgentFee').value=Number(f.agentFee);$('adminWorkerFee').value=Number(f.workerFee);$('adminCustomerFee').value=Number(f.customerFee);
   $('adminFeeEffectiveDate').value=f.effectiveDate||new Date().toISOString().slice(0,10);
   const hist=await db.collection('feeChangeAudit').orderBy('changedAt','desc').limit(30).get();
   $('membershipFeeHistory').innerHTML=hist.empty?'अभी कोई बदलाव नहीं हुआ।':'';
@@ -99,12 +99,12 @@ async function loadMembershipFees(){
 $('membershipFeeForm').onsubmit=async e=>{
  e.preventDefault();const b=$('membershipFeeForm').querySelector('button[type="submit"]');b.disabled=true;
  try{
-  const ref=db.collection('platformSettings').doc('main'),snap=await ref.get(),old={agentFee:299,shopkeeperFee:1999,workerFee:0,customerFee:0,...(snap.exists?snap.data():{})};
-  const next={agentFee:Number($('adminAgentFee').value),shopkeeperFee:Number($('adminShopkeeperFee').value),workerFee:Number($('adminWorkerFee').value),customerFee:Number($('adminCustomerFee').value)},effectiveDate=$('adminFeeEffectiveDate').value;
+  const ref=db.collection('platformSettings').doc('main'),snap=await ref.get(),old={agentFee:299,shopkeeperFee:0,workerFee:0,customerFee:0,...(snap.exists?snap.data():{})};
+  const next={agentFee:Number($('adminAgentFee').value),shopkeeperFee:0,workerFee:Number($('adminWorkerFee').value),customerFee:0},effectiveDate=$('adminFeeEffectiveDate').value;
   if(!effectiveDate)throw new Error('प्रभावी तारीख चुनें।');
   if(Object.values(next).some(v=>!Number.isFinite(v)||v<0))throw new Error('सभी फीस शून्य या उससे अधिक रखें।');
   const batch=db.batch();batch.set(ref,{...next,effectiveDate,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid,updatedByEmail:auth.currentUser.email||''},{merge:true});
-  const labels={agentFee:'Agent',shopkeeperFee:'Shopkeeper',workerFee:'Worker',customerFee:'Customer'};
+  const labels={agentFee:'Agent',shopkeeperFee:'Shopkeeper (Free)',workerFee:'Worker',customerFee:'Customer (Free)'};
   Object.keys(next).forEach(k=>{if(Number(old[k]??0)!==next[k])batch.set(db.collection('feeChangeAudit').doc(),{category:labels[k],field:k,oldFee:Number(old[k]??0),newFee:next[k],effectiveDate,adminUid:auth.currentUser.uid,adminEmail:auth.currentUser.email||'',changedAt:firebase.firestore.FieldValue.serverTimestamp()})});
   await batch.commit();show('membershipFeeMsg','नई Membership Fees सेव हो गई हैं। वेबसाइट पर सार्वजनिक फीस अपने-आप अपडेट होगी।');await loadMembershipFees();
  }catch(err){show('membershipFeeMsg','सेव नहीं हुआ: '+err.message)}finally{b.disabled=false}
