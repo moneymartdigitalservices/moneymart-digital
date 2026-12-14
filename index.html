@@ -43,6 +43,24 @@
 <body>
 <div class="top"><div class="wrap"><span>दुकानदारों के लिए डिजिटल ग्रोथ पार्टनर</span><span>Mini Website • Online Promotion • Digital Marketing</span></div></div>
 <header class="nav"><div class="wrap navin"><a class="brand" href="#home"><span class="logo">M</span><span>MONEY MART<br><small style="font-size:10px;letter-spacing:1px">DIGITAL MARKETING SERVICES</small></span></a><button class="menu" id="menuToggle" type="button" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="mobilelinks">⋮</button></div><div id="mobilelinks" class="mobile-menu" hidden><a href="index.html">🏠 Home</a><a href="services.html">🧰 Services</a><a href="#members">🤝 Member Referral</a><a href="market.html">🛍️ Shopping</a><a href="#process">⚙️ कैसे काम करता है</a><a href="#plans">💳 Plans</a><a href="#faq">❓ FAQ</a><a href="member.html">📝 Member Signup</a><a href="shopkeeper-register.html">🏪 दुकानदार रजिस्ट्रेशन</a><a href="agent.html">👤 एजेंट रजिस्ट्रेशन</a><a href="worker.html">🧑‍🔧 वर्कर रजिस्ट्रेशन</a><a href="shopkeeper.html">🔐 Customer / Shopkeeper Login</a><a href="admin.html">🛡️ Admin Login</a><a href="#contact">📞 Contact Us</a></div></header>
+<script>
+(function(){
+ const btn=document.getElementById('menuToggle');
+ const menu=document.getElementById('mobilelinks');
+ if(!btn||!menu)return;
+ function closeMenu(){menu.hidden=true;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','मेन्यू खोलें');}
+ function toggleMenu(){
+  const opening=menu.hidden;
+  menu.hidden=!opening;
+  btn.setAttribute('aria-expanded',String(opening));
+  btn.setAttribute('aria-label',opening?'मेन्यू बंद करें':'मेन्यू खोलें');
+ }
+ btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();toggleMenu();});
+ menu.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
+ document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&!btn.contains(e.target))closeMenu();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+})();
+</script>
 <main>
 <section class="biz-hero"><div class="wrap biz-hero-grid"><div><span class="eyebrow">MONEY MART DIGITAL</span><h1>आपकी दुकान, <span>अब ऑनलाइन भी!</span></h1><p>किराना, कपड़ा, मोबाइल और हर स्थानीय दुकान के ऑफर एक ही जगह देखें। अपनी दुकान को डिजिटल पहचान दें और नए ग्राहकों तक पहुँचें।</p><div class="actions"><a class="btn" href="shopkeeper-register.html">अपनी दुकान जोड़ें</a><a class="btn outline" href="#home-shop-posters">दुकानें देखें</a></div></div><div class="biz-hero-pics"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" alt="किराना दुकान"><img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80" alt="कपड़ों की दुकान"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80" alt="मोबाइल दुकान"></div></div></section>
 <section class="vendor-strip" id="home-shop-posters"><div class="wrap"><h2>सभी दुकानदारों के प्रमोशनल पोस्टर</h2><p class="hint">हर दुकान का पोस्टर, ऑफर और जानकारी देखें। किसी पोस्टर पर टैप करके उस दुकान पर जाएँ।</p></div><div class="vendor-marquee"><div id="vendorTrack" class="vendor-track"><div style="padding:15px 5vw;color:#667085">दुकानदारों के पोस्टर लोड हो रहे हैं…</div></div></div></section>
