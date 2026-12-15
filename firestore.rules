@@ -94,7 +94,7 @@ service cloud.firestore {
         && request.resource.data.role == 'shopkeeper'
         && request.resource.data.email is string
         && request.resource.data.shopId is string
-      );
+      ));
       allow update, delete: if isAdmin() && uid != request.auth.uid;
     }
 
