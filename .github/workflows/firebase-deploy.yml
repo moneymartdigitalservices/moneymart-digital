@@ -50,3 +50,5 @@ jobs:
 
       - name: Deploy Firestore Rules and Functions
         run: firebase deploy --only firestore:rules,functions --project money-mart-master-admin --non-interactive
+
+# Trigger a fresh deployment after the repository secret was added.
