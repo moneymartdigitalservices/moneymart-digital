@@ -284,3 +284,4 @@ service cloud.firestore {
 
   }
 }
+// Deployment trigger: Firebase service-account secret has been added.
