@@ -8,7 +8,6 @@ on:
     paths:
       - "firestore.rules"
       - "firebase.json"
-      - "functions/**"
       - ".github/workflows/firebase-deploy.yml"
 
 jobs:
@@ -22,10 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Validate Cloud Functions syntax
-        run: node --check index.js
-        working-directory: functions
 
       - name: Check Firebase deployment secret
         env:
@@ -44,11 +39,7 @@ jobs:
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Install Functions dependencies
-        run: npm install
-        working-directory: functions
-
-      - name: Deploy Firestore Rules and Functions
-        run: firebase deploy --only firestore:rules,functions --project money-mart-master-admin --non-interactive
+      - name: Deploy Firestore Rules only (Free plan)
+        run: firebase deploy --only firestore:rules --project money-mart-master-admin --non-interactive
 
 # Trigger a fresh deployment after the repository secret was added.
