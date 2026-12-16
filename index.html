@@ -42,7 +42,7 @@
 </head>
 <body>
 <div class="top"><div class="wrap"><span>दुकानदारों के लिए डिजिटल ग्रोथ पार्टनर</span><span>Mini Website • Online Promotion • Digital Marketing</span></div></div>
-<header class="nav"><div class="wrap navin"><a class="brand" href="#home"><span class="logo">M</span><span>MONEY MART<br><small style="font-size:10px;letter-spacing:1px">DIGITAL MARKETING SERVICES</small></span></a><button class="menu" id="menuToggle" type="button" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="mobilelinks">⋮</button></div><div id="mobilelinks" class="mobile-menu" hidden><a href="index.html">🏠 Home</a><a href="services.html">🧰 Services</a><a href="#members">🤝 Member Referral</a><a href="market.html">🛍️ Shopping</a><a href="#process">⚙️ कैसे काम करता है</a><a href="#plans">💳 Plans</a><a href="#faq">❓ FAQ</a><a href="member.html">📝 Member Signup</a><a href="shopkeeper-register.html">🏪 दुकानदार रजिस्ट्रेशन</a><a href="agent.html">👤 एजेंट रजिस्ट्रेशन</a><a href="worker.html">🧑‍🔧 वर्कर रजिस्ट्रेशन</a><a href="shopkeeper.html">🔐 Customer / Shopkeeper Login</a><a href="admin.html">🛡️ Admin Login</a><a href="#contact">📞 Contact Us</a></div></header>
+<header class="nav"><div class="wrap navin"><a class="brand" href="#home"><span class="logo">M</span><span>MONEY MART<br><small style="font-size:10px;letter-spacing:1px">DIGITAL MARKETING SERVICES</small></span></a><button class="menu" id="menuToggle" type="button" aria-label="मेन्यू खोलें" aria-expanded="false" aria-controls="mobilelinks">☰</button></div><div id="mobilelinks" class="mobile-menu" hidden><a href="index.html">🏠 Home</a><a href="services.html">🧰 Services</a><a href="#members">🤝 Member Referral</a><a href="market.html">🛍️ Shopping</a><a href="#process">⚙️ कैसे काम करता है</a><a href="#plans">💳 Plans</a><a href="#faq">❓ FAQ</a><a href="member.html">📝 Member Signup</a><a href="shopkeeper-register.html">🏪 दुकानदार रजिस्ट्रेशन</a><a href="agent.html">👤 एजेंट रजिस्ट्रेशन</a><a href="worker.html">🧑‍🔧 वर्कर रजिस्ट्रेशन</a><a href="shopkeeper.html">🔐 Customer / Shopkeeper Login</a><a href="admin.html">🛡️ Admin Login</a><a href="#contact">📞 Contact Us</a></div></header>
 <script>
 (function(){
  const btn=document.getElementById('menuToggle');
@@ -268,10 +268,22 @@ document.getElementById('inquiryForm').addEventListener('submit',async function(
  const toggle=document.getElementById("menuToggle");
  const panel=document.getElementById("mobilelinks");
  if(!toggle||!panel)return;
- function closeMenu(){panel.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","मेन्यू खोलें");}
- toggle.addEventListener("click",function(){const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));toggle.setAttribute("aria-label",opening?"मेन्यू बंद करें":"मेन्यू खोलें");});
- document.addEventListener("click",function(event){if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))closeMenu();});
- document.addEventListener("keydown",function(event){if(event.key==="Escape")closeMenu();});
- panel.querySelectorAll("a").forEach(function(link){link.addEventListener("click",closeMenu);});
+ function setMenu(open){
+  panel.hidden=!open;
+  panel.style.display=open?"block":"none";
+  toggle.setAttribute("aria-expanded",String(open));
+  toggle.setAttribute("aria-label",open?"मेन्यू बंद करें":"मेन्यू खोलें");
+ }
+ setMenu(false);
+ toggle.addEventListener("click",function(event){
+  event.preventDefault();
+  event.stopPropagation();
+  setMenu(panel.hidden);
+ });
+ document.addEventListener("click",function(event){
+  if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))setMenu(false);
+ });
+ document.addEventListener("keydown",function(event){if(event.key==="Escape")setMenu(false);});
+ panel.querySelectorAll("a").forEach(function(link){link.addEventListener("click",function(){setMenu(false);});});
 })();
 </script>\n</body></html>
