@@ -263,27 +263,4 @@ document.getElementById('inquiryForm').addEventListener('submit',async function(
 })();
 </script>
 
-<script src="portal-features.js"></script><script>
-(function(){
- const toggle=document.getElementById("menuToggle");
- const panel=document.getElementById("mobilelinks");
- if(!toggle||!panel)return;
- function setMenu(open){
-  panel.hidden=!open;
-  panel.style.display=open?"block":"none";
-  toggle.setAttribute("aria-expanded",String(open));
-  toggle.setAttribute("aria-label",open?"मेन्यू बंद करें":"मेन्यू खोलें");
- }
- setMenu(false);
- toggle.addEventListener("click",function(event){
-  event.preventDefault();
-  event.stopPropagation();
-  setMenu(panel.hidden);
- });
- document.addEventListener("click",function(event){
-  if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))setMenu(false);
- });
- document.addEventListener("keydown",function(event){if(event.key==="Escape")setMenu(false);});
- panel.querySelectorAll("a").forEach(function(link){link.addEventListener("click",function(){setMenu(false);});});
-})();
-</script>\n</body></html>
+<script src="portal-features.js"></script>\n</body></html>
