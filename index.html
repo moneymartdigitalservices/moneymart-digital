@@ -265,7 +265,7 @@ document.getElementById('inquiryForm').addEventListener('submit',async function(
  const name=document.getElementById('inqName').value.trim(),phone=document.getElementById('inqPhone').value.trim(),service=document.getElementById('inqService').value,message=document.getElementById('inqMessage').value.trim();
  const waTab=window.open('about:blank','_blank');
  try{await inquiryDb.collection('inquiries').add({name,phone,service,message,status:'new',followUpDate:'',whatsappTarget:'admin',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- const msg='नई Customer Inquiry – Money Mart Digital\\nनाम: '+name+'\\nमोबाइल: '+phone+'\\nजरूरत: '+service+'\\nसंदेश: '+message;
+ const msg='नई Customer Inquiry – Money Mart Digital\nनाम: '+name+'\nमोबाइल: '+phone+'\nजरूरत: '+service+'\nसंदेश: '+message;
  const url='https://wa.me/919450933936?text='+encodeURIComponent(msg);if(waTab)waTab.location.href=url;else window.location.href=url;
  this.reset();status.textContent='Inquiry सेव हो गई। Admin WhatsApp खुलने पर Send दबाएँ।'}
  catch(err){if(waTab)waTab.close();status.textContent='अभी Inquiry नहीं भेजी जा सकी: '+err.message}
