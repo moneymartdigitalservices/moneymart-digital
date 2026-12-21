@@ -246,8 +246,8 @@ const services=snap.docs.map(d=>({id:d.id,...d.data()}));
 if(services.length) renderServicePosters(defaultServicePosters.concat(services));
 }catch(e){console.warn('Dynamic service posters unavailable; showing built-in posters.',e);}
 }
-
-
+// Load the live shopkeeper services so the homepage service-poster box is populated.
+loadServicePosters();
 
 // Website fee payments: Google Pay direct intent + manual UTR verification.
 document.querySelectorAll('.fee-pay').forEach(a=>{a.addEventListener('click',function(){const fallback=this.dataset.upi;if(fallback)this.dataset.fallback=fallback;});});
