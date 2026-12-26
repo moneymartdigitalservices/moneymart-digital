@@ -55,7 +55,7 @@ $('shopProfileForm').onsubmit=async e=>{
   await db.collection('shops').doc(shopId).update({
    name:$('shopName').value.trim(),category:$('shopCategory').value.trim(),address:$('shopAddress').value.trim(),
    promoState:$('promoState').value,promoCity:$('promoCity').value.trim(),phone:$('shopPhone').value.trim(),
-   ownerPhotoUrl,logoUrl,posterUrl,bannerUrls:newBanners,
+   ownerPhotoUrl,logoUrl,posterUrl,bannerUrl:posterUrl,bannerUrls:newBanners,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   $('shopTitle').textContent=$('shopName').value.trim();
