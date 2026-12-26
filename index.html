@@ -132,7 +132,7 @@
 <p class="sub">Money Mart Digital से जुड़ने की शुरुआती फीस नीचे दी गई है। भुगतान से पहले लागू शुल्क और उसकी प्रभावी तारीख देखें।</p>
 <div class="price-grid" style="max-width:900px">
 <div class="price"><span class="kicker">Agent</span><h3>एजेंट सदस्यता</h3><div class="amount" id="publicAgentFee">₹299</div><p class="muted">एक बार</p></div>
-<div class="price featured"><span class="kicker">Shopkeeper</span><h3>दुकानदार सदस्यता</h3><div class="amount" id="publicShopkeeperFee">मुफ्त</div><p class="muted">फिलहाल दुकानदार सदस्यता मुफ्त है।</p></div>
+<div class="price featured"><span class="kicker">Shopkeeper</span><h3>दुकानदार सदस्यता</h3><div class="amount" id="publicShopkeeperFee">₹1,999</div><p class="muted" id="publicShopkeeperPeriod">सालाना (12 महीने)</p></div>
 <div class="price"><span class="kicker">Worker</span><h3>वर्कर सदस्यता</h3><div class="amount" id="publicWorkerFee">मुफ्त</div></div>
 <div class="price"><span class="kicker">Customer</span><h3>ग्राहक सदस्यता</h3><div class="amount" id="publicCustomerFee">मुफ्त</div></div>
 </div>
@@ -306,12 +306,12 @@ document.getElementById('inquiryForm').addEventListener('submit',async function(
 });
 
 (function(){
- const defaults={agentFee:299,shopkeeperFee:0,workerFee:0,customerFee:0};
+ const defaults={agentFee:299,shopkeeperFee:1999,workerFee:0,customerFee:0};
  const money=v=>Number(v||0)===0?'मुफ्त':'₹'+Number(v).toLocaleString('en-IN');
  const dbx=inquiryDb;
  function render(f){
   document.getElementById('publicAgentFee').textContent=money(f.agentFee);
-  document.getElementById('publicShopkeeperFee').textContent='मुफ्त';
+  document.getElementById('publicShopkeeperFee').textContent=money(f.shopkeeperFee); document.getElementById('publicShopkeeperPeriod').textContent=Number(f.shopkeeperFee||0)===0?'फिलहाल मुफ्त':'सालाना (12 महीने)';
   document.getElementById('publicWorkerFee').textContent=money(f.workerFee);
   document.getElementById('publicCustomerFee').textContent=money(f.customerFee);
   if(f.effectiveDate)document.getElementById('membershipEffectiveDate').textContent='प्रभावी तारीख: '+f.effectiveDate+'. Master Admin शुल्क बदल सकता है। नई फीस भुगतान से पहले दिखाई जाएगी। पहले से भुगतान की गई सक्रिय सदस्यता पर पिछली तारीख से शुल्क नहीं बदलेगा। Joining Fee पर कोई कमीशन नहीं दिया जाएगा।';
