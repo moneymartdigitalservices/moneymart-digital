@@ -161,6 +161,16 @@ footer a:hover{color:#ffbd70}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* One visible card per service; no duplicate marquee clones. */
+.service-poster-window{overflow:visible;width:min(1180px,92%);margin:0 auto}
+.service-poster-track{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:10px 0;animation:none;transform:none!important}
+.service-poster-card{width:auto;min-width:0;min-height:225px;flex:initial;padding:22px;border:1px solid #ffffff35}
+.service-poster-card h3{overflow-wrap:anywhere}
+.service-poster-card .sp-foot{align-items:flex-end}
+.service-poster-card .sp-open{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 15px}
+@media(max-width:850px){.service-poster-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:560px){.service-poster-track{grid-template-columns:1fr;gap:13px}.service-poster-card{min-height:190px;padding:19px}}
 </style>
 </head>
 <body>
@@ -376,23 +386,37 @@ const defaultServicePosters=[
 {name:"पेंटिंग और पुट्टी",category:"घर की मरम्मत",desc:"दीवार पेंट, पुट्टी और फिनिशिंग",img:"https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=900&q=80"},
 {name:"डीप क्लीनिंग",category:"सफाई",desc:"किचन, बाथरूम और पूरे घर की सफाई",img:"https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80"}
 ];
+function servicePosterKey(v){return [String(v.name||'').toLowerCase().replace(/[^a-z0-9\\u0900-\\u097f]/g,''),String(v.shopName||v.workerName||'').toLowerCase().replace(/[^a-z0-9\\u0900-\\u097f]/g,'')].join('|')}
+function uniqueServicePosters(items){
+ const map=new Map();
+ items.forEach(v=>{
+  const key=servicePosterKey(v);
+  if(!key||key==='|')return;
+  const old=map.get(key);
+  if(!old){map.set(key,v);return;}
+  const oldDesc=String(old.description||'').length,newDesc=String(v.description||'').length;
+  map.set(key,{...old,...(newDesc>oldDesc?{description:v.description}:{}),...(old.imageUrl||old.photoUrl?{}:{imageUrl:v.imageUrl||v.photoUrl||''}),...(Number(v.price)>0?{price:v.price}:{})});
+ });
+ return [...map.values()];
+}
 function renderServicePosters(services){
-const track=document.getElementById('servicePosterTrack');
-const cards=services.map(v=>{
-const name=safeVendor(v.name||'उपलब्ध सर्विस'),category=safeVendor(v.category||'Local Service'),shop=safeVendor(v.shopName||'Money Mart Partner'),area=safeVendor(v.area||''),desc=safeVendor(v.description||'इस सर्विस की जानकारी और बुकिंग के लिए क्लिक करें।'),price=Number(v.price)>0?'₹'+Number(v.price).toLocaleString('en-IN'):'कीमत पूछें',img=safeVendor(v.imageUrl||v.photoUrl||'');
-return '<article class="service-poster-card">'+(img?'<img class="sp-image" src="'+img+'" alt="'+name+'" loading="lazy">':'')+'<span class="sp-tag">'+category+'</span><div><h3>'+name+'</h3><p>'+desc+'</p></div><div class="sp-foot"><span>'+shop+(area?' · '+area:'')+'<br>'+price+'</span><a class="sp-open" href="services.html">बुक करें</a></div></article>';
-}).join('');
-track.innerHTML=cards+cards;
+ const track=document.getElementById('servicePosterTrack');
+ if(!track)return;
+ const unique=uniqueServicePosters(services);
+ const cards=unique.map(v=>{
+  const name=safeVendor(v.name||'उपलब्ध सर्विस'),category=safeVendor(v.category||'Local Service'),shop=safeVendor(v.shopName||v.workerName||'Money Mart Partner'),area=safeVendor(v.area||''),desc=safeVendor(v.description||'इस सर्विस की जानकारी और बुकिंग के लिए क्लिक करें।'),price=Number(v.price)>0?'₹'+Number(v.price).toLocaleString('en-IN'):'कीमत पूछें',img=safeVendor(v.imageUrl||v.photoUrl||v.img||''),serviceUrl='services.html?service='+encodeURIComponent(v.name||'');
+  return '<article class="service-poster-card">'+(img?'<img class="sp-image" src="'+img+'" alt="'+name+'" loading="lazy">':'')+'<span class="sp-tag">'+category+'</span><div><h3>'+name+'</h3><p>'+desc+'</p></div><div class="sp-foot"><span>'+shop+(area?' · '+area:'')+'<br>'+price+'</span><a class="sp-open" href="'+serviceUrl+'">बुक करें</a></div></article>';
+ }).join('');
+ track.innerHTML=cards||'<div class="service-poster-empty">अभी कोई सर्विस उपलब्ध नहीं है।</div>';
 }
 renderServicePosters(defaultServicePosters);
 async function loadServicePosters(){
-try{
-const snap=await vendorDb.collection('services').where('active','==',true).get();
-const services=snap.docs.map(d=>({id:d.id,...d.data()}));
-if(services.length) renderServicePosters(defaultServicePosters.concat(services));
-}catch(e){console.warn('Dynamic service posters unavailable; showing built-in posters.',e);}
+ try{
+  const snap=await vendorDb.collection('services').where('active','==',true).get();
+  const services=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(services.length)renderServicePosters(uniqueServicePosters(defaultServicePosters.concat(services)));
+ }catch(e){console.warn('Dynamic service posters unavailable; showing built-in posters.',e);}
 }
-// Load the live shopkeeper services so the homepage service-poster box is populated.
 loadServicePosters();
 
 // Website fee payments: Google Pay direct intent + manual UTR verification.
