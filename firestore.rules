@@ -121,6 +121,16 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['name','category','address','phone','description','logoUrl','posterUrl','bannerUrl','bannerUrls','ownerPhotoUrl','promoState','promoCity','updatedAt']));
     }
+    // Compressed shop photos use separate documents to stay within Firestore's 1 MiB document limit.
+    match /shops/{shopId}/assets/{assetId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (ownsShop(shopId)
+        && request.resource.data.keys().hasAll(['dataUrl'])
+        && request.resource.data.keys().hasOnly(['dataUrl','updatedAt'])
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.size() <= 500000);
+      allow delete: if isAdmin() || ownsShop(shopId);
+    }
 
     match /products/{productId} {
       allow read: if true;
