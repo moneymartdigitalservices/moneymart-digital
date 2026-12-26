@@ -21,21 +21,17 @@
 <script>
 firebase.initializeApp(window.firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
 // दुकानदार की मौजूदा वार्षिक फीस Admin की platformSettings से पढ़ें।
-window.shopkeeperFee=1999;
-function renderShopFee(fee){
- window.shopkeeperFee=Math.max(0,Number(fee)||0);
- const amount=window.shopkeeperFee, money=amount===0?'मुफ्त':'₹'+amount.toLocaleString('en-IN')+' / साल';
- $('shopFeeAmount').textContent=money;
- $('shopFeeNote').textContent=amount===0?'फिलहाल कोई सदस्यता शुल्क नहीं है।':'12 महीने की सदस्यता। भुगतान सत्यापन के बाद दुकान सक्रिय होगी।';
- $('shopFeeUtr').required=amount>0;
- $('shopFeePay').style.display=amount>0?'inline-block':'none';
- $('shopFeePay').href='upi://pay?pa=mohammedsuhel669-1%40oksbi&pn=Money%20Mart%20Digital&am='+amount.toFixed(2)+'&cu=INR&tn=Shopkeeper%20Annual%20Membership';
+// फिलहाल दुकानदार रजिस्ट्रेशन पूरी तरह मुफ्त है; कोई वास्तविक भुगतान नहीं लिया जाएगा।
+window.shopkeeperFee=0;
+function renderShopFee(){
+ window.shopkeeperFee=0;
+ $('shopFeeAmount').textContent='मुफ्त / FREE';
+ $('shopFeeNote').textContent='फिलहाल कोई सदस्यता शुल्क या भुगतान जरूरी नहीं है। दुकान रजिस्ट्रेशन के बाद सक्रिय होगी।';
+ $('shopFeeUtr').required=false;
+ $('shopFeeUtr').value='';
+ $('shopFeePay').style.display='none';
 }
-renderShopFee(1999);
-db.collection('platformSettings').doc('main').onSnapshot(s=>{
- const data=s.exists?s.data():{};
- renderShopFee(data.shopkeeperFee===undefined?1999:data.shopkeeperFee);
-},e=>console.warn('Shopkeeper fee setting could not load; using ₹1,999 default.',e));
+renderShopFee();
 async function imageData(file,maxBytes,maxSide){if(!file)return '';if(!file.type.startsWith('image/'))throw new Error('कृपया फोटो फ़ाइल चुनें।');const img=new Image(),url=URL.createObjectURL(file);try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});const scale=Math.min(1,maxSide/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.78,data=c.toDataURL('image/jpeg',q);while(data.length*.75>maxBytes&&q>.35){q-=.08;data=c.toDataURL('image/jpeg',q)}if(data.length*.75>maxBytes)throw new Error('फोटो बहुत बड़ी है। कृपया छोटी फोटो चुनें।');return data}finally{URL.revokeObjectURL(url)}}
 $('shopPhoto').addEventListener('change',()=>{const f=$('shopPhoto').files[0],p=$('photoPreview');if(!f){p.classList.add('hidden');p.removeAttribute('src');return}if(!f.type.startsWith('image/')){status('कृपया फोटो फ़ाइल चुनें।');$('shopPhoto').value='';return}p.src=URL.createObjectURL(f);p.classList.remove('hidden')});
 function slug(s){return String(s||'shop').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,35)||'shop'}
