@@ -34,9 +34,17 @@
 firebase.initializeApp(window.firebaseConfig);const db=firebase.firestore();const $=id=>document.getElementById(id);let allShops=[],allProducts=[],allServices=[],selectedShop='',cart=[],selectedService=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+async function resolveShopAssets(shop){
+ const refs=[shop.ownerPhotoUrl,shop.logoUrl,shop.posterUrl,shop.bannerUrl,...(Array.isArray(shop.bannerUrls)?shop.bannerUrls:[])].filter(v=>typeof v==='string'&&v.startsWith('firestore-asset:'));
+ if(!refs.length)return shop;
+ const snap=await db.collection('shops').doc(shop.id).collection('assets').get(),assets={};
+ snap.forEach(doc=>{assets[doc.id]=doc.data().dataUrl||''});
+ const resolve=v=>typeof v==='string'&&v.startsWith('firestore-asset:')?(assets[v.slice(16)]||''):v;
+ return {...shop,ownerPhotoUrl:resolve(shop.ownerPhotoUrl),logoUrl:resolve(shop.logoUrl),posterUrl:resolve(shop.posterUrl),bannerUrl:resolve(shop.bannerUrl),bannerUrls:(Array.isArray(shop.bannerUrls)?shop.bannerUrls:[]).map(resolve).filter(Boolean)};
+}
 async function load(){ $('shops').textContent='दुकानें लोड हो रही हैं…';$('products').textContent='सामान लोड हो रहा है…';try{
  const [ss,ps,sv]=await Promise.all([db.collection('shops').where('active','==',true).get(),db.collection('products').where('active','==',true).get(),db.collection('services').where('active','==',true).get()]);
- allShops=ss.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.active!==false).sort((a,b)=>((b.bannerUrls||[]).length+(b.posterUrl?1:0)+(b.logoUrl?1:0))-((a.bannerUrls||[]).length+(a.posterUrl?1:0)+(a.logoUrl?1:0))).filter((s,i,arr)=>arr.findIndex(x=>shopNameKey(x.name)===shopNameKey(s.name))===i);allProducts=ps.docs.map(d=>({id:d.id,...d.data()}));allServices=sv.docs.map(d=>({id:d.id,...d.data()}));
+ allShops=await Promise.all(ss.docs.map(d=>resolveShopAssets({id:d.id,...d.data()})));allShops=allShops.filter(s=>s.active!==false).sort((a,b)=>((b.bannerUrls||[]).length+(b.posterUrl?1:0)+(b.logoUrl?1:0))-((a.bannerUrls||[]).length+(a.posterUrl?1:0)+(a.logoUrl?1:0))).filter((s,i,arr)=>arr.findIndex(x=>shopNameKey(x.name)===shopNameKey(s.name))===i);allProducts=ps.docs.map(d=>({id:d.id,...d.data()}));allServices=sv.docs.map(d=>({id:d.id,...d.data()}));
  const cat=$('category');cat.innerHTML='<option value="">सभी दुकानें</option>'+allShops.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
  renderShops();renderProducts();renderServices();
  const requestedShop=new URLSearchParams(location.search).get('shop');
