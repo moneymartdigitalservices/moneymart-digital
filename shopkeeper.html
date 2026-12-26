@@ -61,7 +61,7 @@ $('shopProfileForm').onsubmit=async e=>{
   $('shopTitle').textContent=$('shopName').value.trim();
   const refreshedShop=await db.collection('shops').doc(shopId).get();shopData=refreshedShop.exists?refreshedShop.data():shopData;
   renderShopCard();renderShopPromo();msg('profileMsg','दुकान की जानकारी और फोटो सुरक्षित सेव हो गईं।');
- }catch(e){msg('profileMsg','सेव नहीं हुआ: '+(e&&e.message?e.message:String(e||'अज्ञात त्रुटि')))}
+ }catch(e){const detail=[e&&e.message?e.message:String(e||'अज्ञात त्रुटि'),e&&e.code?'Code: '+e.code:'',e&&e.serverResponse?'Server: '+e.serverResponse:'',e&&e.customData&&e.customData.serverResponse?'Server detail: '+e.customData.serverResponse:''].filter(Boolean).join(' | ');msg('profileMsg','सेव नहीं हुआ: '+detail)}
  finally{btn.disabled=false;btn.textContent='दुकान की जानकारी सेव करें'}
 };
 $('clearShopBanners').onclick=async()=>{if(!shopId||!confirm('सभी Promotional Banners हटाएँ?'))return;try{await db.collection('shops').doc(shopId).update({bannerUrls:[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()});shopData.bannerUrls=[];renderShopPromo();msg('profileMsg','सभी Banners हटा दिए गए।')}catch(e){msg('profileMsg','Banners नहीं हटे: '+e.message)}};
